@@ -54,7 +54,7 @@ def verify(folder):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "folders", nargs="+", type=Path, help="SFT, GRPO and eight control run directories"
+        "folders", nargs="+", type=Path, help="SFT, GRPO and all control run directories"
     )
     parser.add_argument("--out", type=Path, default=Path("runs/adapters.json"))
     args = parser.parse_args()

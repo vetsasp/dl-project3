@@ -296,6 +296,9 @@ def panel_config(manifest):
 @app.local_entrypoint()
 def panel(manifest: str):
     config = panel_config(manifest)
+    for label in ("matched_lr42", "matched_lr43"):
+        config["models"].pop(label)
+        config["expected"].pop(label)
     prepare.remote(config)
     save_study(config, *run_study.remote(config, None))
 
