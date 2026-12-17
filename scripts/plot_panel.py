@@ -16,6 +16,7 @@ MODELS = [
     ("base", "Base", "#525a6b", "^"),
     ("sft", "SFT", "#006958", "s"),
     ("grpo", "GRPO", "#ac4a0f", "o"),
+    ("matched_lr", "GRPO (10× LR)", "#454aa3", "D"),
 ]
 
 
@@ -36,7 +37,7 @@ def accuracy(rows):
 
 
 def plot():
-    fig, (counts, shift, conflict) = plt.subplots(1, 3, figsize=(12, 3.75), layout="constrained")
+    fig, (counts, shift, conflict) = plt.subplots(1, 3, figsize=(13.5, 4.1), layout="constrained")
     for i, (key, label, color, marker) in enumerate(MODELS):
         test = predictions("test", key, "normal")
         ood = predictions("ood_count", key, "normal")
@@ -54,9 +55,9 @@ def plot():
                 label=label if xs.start == 1 else None,
             )
         for j, group in enumerate((test, style, ood)):
-            x = j + 0.25 * (i - 1)
+            x = j + 0.21 * (i - 1.5)
             acc = [accuracy(seed) for seed in group]
-            shift.bar(x, mean(acc), width=0.23, color=color)
+            shift.bar(x, mean(acc), width=0.195, color=color)
             if len(acc) > 1:
                 shift.scatter(
                     [x - 0.05, x, x + 0.05],
@@ -98,7 +99,7 @@ def plot():
         xlabel="Shapes · unseen counts after 10",
     )
     counts.legend(
-        frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=8
+        frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=8
     )
     shift.set(
         title="Generalization",

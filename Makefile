@@ -1,6 +1,8 @@
 .PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev grpo comparison controls panel heldout
 SEED ?= 41
 MANIFEST ?= runs/adapters.json
+M4 := results/milestone-4
+PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 
 setup:
 	uv sync --locked
@@ -33,6 +35,16 @@ controls:
 
 panel heldout:
 	uv run modal run modal_app.py::$@ --manifest "$(MANIFEST)"
+
+.PHONY: audit-panel report-panel
+audit-panel:
+	mkdir -p runs
+	uv run python scripts/adapters.py results/milestone-2/sft results/milestone-3/grpo $(M4)/training/* --out runs/verify-manifest.json
+	cmp runs/verify-manifest.json $(M4)/adapters.json
+	uv run python scripts/audit.py $(PANELS)
+
+report-panel:
+	uv run python scripts/panel_report.py $(PANELS)
 
 dev:
 	uv run modal run modal_app.py::dev --adapter "$(ADAPTER)"

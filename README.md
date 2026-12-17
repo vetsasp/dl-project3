@@ -84,6 +84,22 @@ SFT and GRPO, a 2×2 tile harness and a fixed sample of [CountBenchQA](https://h
 Run `make grpo`, then `make comparison SFT=sft-... GRPO=grpo-...` with your run IDs.
 `uv run python scripts/diagnose.py` rebuilds the training and failure diagnostics offline.
 
+## Milestone 4: controlled experiments and held-out evaluation
+
+See the [results and interpretation](results/milestone-4/README.md) and
+[evaluation protocol](results/milestone-4/protocol.md). We compare exact and
+partial rewards, GRPO learning rates, size-matched SFT count ranges and two tile
+grids. The main full-image methods use three training seeds on the same scenes.
+The `milestone-4-freeze` tag fixes the evaluation code and settings before test
+and distribution-shift scoring. To verify the archived runs without GPU charges:
+
+```sh
+make check
+make audit-panel                # check schedules, rewards, raw answers and paired IDs
+make report-panel               # regenerate Markdown including paired intervals
+uv run scripts/plot_panel.py    # regenerate the held-out figure
+```
+
 ## Milestone targets (December 2026)
 
 - **17:** Validate the generator, scoring and Modal pilot; share the data contract.

@@ -8,7 +8,6 @@ from statistics import mean, stdev
 from audit import read
 from compare_dev import paired_interval
 
-MAIN = ("base", "base_tile", "sft", "grpo", "grpo_tile")
 SEEDS = ("", "42", "43")
 
 
@@ -48,7 +47,9 @@ def accuracy_table(data):
 
 def seed_table(data):
     for condition in ("normal", "conflict"):
-        for model in ("sft", "grpo"):
+        for model in ("sft", "grpo", "matched_lr"):
+            if model + "42" not in data:
+                continue
             values = [
                 mean(r["correct"] for r in data[model + suffix][condition].values())
                 for suffix in SEEDS
@@ -66,7 +67,10 @@ def differences(data):
     """Resample the same scene together across models and training seeds."""
     for cond in ("normal", "conflict"):
         ids = list(data["base"][cond])
-        for label, ref in (("sft", "base"), ("grpo", "base"), ("sft", "grpo")):
+        contrasts = [("sft", "base"), ("grpo", "base"), ("sft", "grpo")]
+        if "matched_lr42" in data:
+            contrasts.extend([("matched_lr", "grpo"), ("matched_lr", "sft")])
+        for label, ref in contrasts:
             delta = [
                 mean(
                     data[label + s][cond][i]["correct"]
@@ -105,6 +109,21 @@ def intervals(data):
         yield [contrast, group, len(delta), percent(mean(delta)), f"[{percent(lo)}, {percent(hi)}]"]
 
 
+def retained(data):
+    """Condition on common successes, separately for each paired training seed."""
+    for suffix in SEEDS:
+        names = ["base", f"sft{suffix}", f"grpo{suffix}"]
+        ids = [
+            i for i in data["base"]["normal"] if all(data[k]["normal"][i]["correct"] for k in names)
+        ]
+
+        rates = [
+            percent(mean(data[model]["conflict"][i]["correct"] for i in ids)) if ids else "—"
+            for model in names
+        ]
+        yield [suffix or "41", len(ids), *rates]
+
+
 def load(folder):
     summary = json.loads((folder / "summary.json").read_text())
     data = {}
@@ -141,6 +160,10 @@ def report(folder):
     )
     table(["Condition", "Model", "41", "42", "43", "Mean", "Sample SD"], seed_table(data))
     table(["Contrast", "Subset", "Scenes", "Change (pp)", "95% interval (pp)"], intervals(data))
+    print(
+        "Descriptive conflict accuracy on scenes all three full-image models counted correctly without captions, per seed.\n"
+    )
+    table(["Seed", "Shared scenes", "Base", "SFT", "GRPO"], retained(data))
     if "low" in data:
         table(
             ["SFT training", "1–5 accuracy", "6–10 accuracy", "Predicted ≤5 on 6–10"],

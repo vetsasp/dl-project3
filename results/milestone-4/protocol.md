@@ -14,7 +14,7 @@ accuracy, in percentage points. The main grid is 2×2 with 252 px crops. We asse
    and GRPO + tiles under all six conditions. We repeat full-image SFT and GRPO
    for initialization/data-order seeds 41, 42, 43. Data seed 317 is fixed. Compare
    the two three-seed means and give each seed separately. The base is deterministic;
-   tiled results and the remaining controls use seed 41 only.
+   tiled results, reward shaping and count-range controls use seed 41 only.
 2. **Reward.** Give half credit for an absolute error of one (`partial`), full
    credit for correct counts, zero otherwise. Keep sampling, group normalization,
    training IDs, seed, rank and learning rate fixed. Score exact matches for both.
@@ -22,6 +22,10 @@ accuracy, in percentage points. The main grid is 2×2 with 252 px crops. We asse
    with only two distinct levels may have almost unchanged normalized advantages.
 3. **Learning rate.** Repeat exact-reward GRPO at SFT's 5×10⁻⁵ instead of 5×10⁻⁶
    (`matched_lr`). This checks whether the main comparison depends on the rate.
+   The development panel used seed 41. After observing the large development effect,
+   we added seeds 42 and 43 before freezing and included them in all three held-out
+   splits. Treat this as a development-motivated follow-up. We retain the original
+   recipe for both the primary GRPO and the GRPO + tiles comparisons.
 4. **Count support.** Train SFT on every example of counts 1–5 (`low`, 200 per
    count) versus the first 100 examples per count for 1–10 (`balanced`). Both use
    1,000 distinct training images, one pass, 62 full batches and one batch of eight.
@@ -64,8 +68,8 @@ setup](../../README.md), then run these paid commands **sequentially** on Modal:
 ```sh
 make sft                         # main seed 41, can reuse Milestone 2
 make grpo                        # main seed 41, can reuse Milestone 3
-make controls                    # eight new runs, IDs printed under runs/
-uv run python scripts/adapters.py runs/sft-... runs/grpo-... runs/partial-... runs/matched_lr-... runs/low-... runs/balanced-... runs/sft42-... runs/grpo42-... runs/sft43-... runs/grpo43-...
+make controls                    # ten additional runs, IDs printed under runs/
+uv run python scripts/adapters.py runs/sft-... runs/grpo-... runs/partial-... runs/matched_lr-... runs/low-... runs/balanced-... runs/sft42-... runs/grpo42-... runs/sft43-... runs/grpo43-... runs/matched_lr42-... runs/matched_lr43-...
 make panel                       # dev only, uses runs/adapters.json
 make heldout                     # requires evaluation code and configs at the freeze
 ```
