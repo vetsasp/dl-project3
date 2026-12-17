@@ -12,6 +12,15 @@ def parse(text):
     return int(match[1]) if match else None
 
 
+def reward(text, target, near_credit=0.0):
+    count = parse(text)
+    if count is None:
+        return 0.0
+    if abs(count - target) == 1:
+        return near_credit
+    return float(count == target)
+
+
 def caption_prompt(claim):
     return f"Caption: The image contains {claim} shapes.\n{QUESTION}"
 

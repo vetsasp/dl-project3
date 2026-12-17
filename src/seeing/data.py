@@ -92,6 +92,21 @@ def scenes(split, seed=317):
         yield Scene(key, split, shapes, claim)
 
 
+def training_pool(config):
+    """Keep a deterministic, matched number per label, then shuffle for optimization."""
+    pool = list(scenes("train", config["seed"]))
+    if "per_count" in config:
+        pool = [
+            scene
+            for n in range(1, config["max_count"] + 1)
+            for scene in [s for s in pool if s.answer == n][: config["per_count"]]
+        ]
+        if len(pool) != config["max_count"] * config["per_count"]:
+            raise ValueError("Insufficient examples per count")
+    random.Random(config["train_seed"]).shuffle(pool)
+    return pool
+
+
 def export():
     parser = argparse.ArgumentParser()
     parser.add_argument("split", choices=SIZES)

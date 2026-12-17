@@ -1,14 +1,13 @@
 """Small, single-GPU LoRA runs. Each update consumes fresh train scenes."""
 
-import random
 import time
 from statistics import mean
 
 import torch
 from peft import LoraConfig, get_peft_model
 
-from .data import QUESTION, scenes
-from .evaluation import parse
+from .data import QUESTION, training_pool
+from .evaluation import reward
 from .model import encode, generate, load
 
 
@@ -100,7 +99,10 @@ def grpo_loss(model, processor, batch, config, log):
             if not torch.isfinite(diff).all() or diff.max() > 0.5:
                 raise ValueError("Cached and full token log probabilities diverged")
     rewards = torch.tensor(
-        [float(parse(text) == batch[i // size].answer) for i, text in enumerate(raw)],
+        [
+            reward(text, batch[i // size].answer, config.get("near_credit", 0.0))
+            for i, text in enumerate(raw)
+        ],
         device=tokens.device,
     ).reshape(-1, size)
     std = rewards.std(dim=1, keepdim=True)
@@ -139,10 +141,9 @@ def train_adapter(config, path):
     model.train()
     trainable = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(trainable, lr=config["lr"], weight_decay=0.0)
-    pool = list(scenes("train", config["seed"]))
-    random.Random(config["train_seed"]).shuffle(pool)
+    pool = training_pool(config)
     bs = config["batch_size"]
-    if config["steps"] * bs > len(pool):
+    if (config["steps"] - 1) * bs >= len(pool):
         raise ValueError("Training schedule exceeds one epoch")
     logs = []
     start = time.monotonic()
@@ -150,7 +151,7 @@ def train_adapter(config, path):
         batch = pool[i * bs : (i + 1) * bs]
         log = {"step": i + 1, "ids": [s.id for s in batch], "targets": [s.answer for s in batch]}
         opt.zero_grad(set_to_none=True)
-        if config["method"] == "sft":
+        if config.get("recipe", config["method"]) == "sft":
             loss = supervised_loss(model, processor, batch)
         else:
             loss = grpo_loss(model, processor, batch, config, log)
@@ -180,7 +181,7 @@ def train_adapter(config, path):
         "updates": sum("grad_norm" in row for row in logs),
         "training_s": logs[-1]["elapsed_s"],
     }
-    if config["method"] == "sft":
+    if config.get("recipe", config["method"]) == "sft":
         stats.update(
             first_10_loss=mean(r["loss"] for r in logs[:10]),
             last_10_loss=mean(r["loss"] for r in logs[-10:]),

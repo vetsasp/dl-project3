@@ -94,12 +94,19 @@ def revision():
     scaledown_window=2,
 )
 def fit(config: dict, run_id: str):
+    import gc
+
+    import torch
+
     from seeing.training import train_adapter
 
+    gc.collect()
+    torch.cuda.reset_peak_memory_stats()
     cache.reload()
     path = Path("/adapters") / run_id
     steps, stats = train_adapter(config, path)
     (path / "run.json").write_text(json.dumps(stats, indent=2))
+    (path / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in steps))
     adapters.commit()
     return steps, stats
 
@@ -113,14 +120,41 @@ def train(method: str, seed: int = 41):
     config = {key: shared[key] for key in ("model", "revision", "seed", "max_new_tokens")}
     config.update(spec["lora"], **spec[method], method=method, commit=revision())
     config["train_seed"] = seed
-    run_id = f"{method}-{config['commit'][:8]}-{time.time_ns()}"
     prepare.remote(config)
+    run_training(config)
+
+
+def run_training(config):
+    run_id = f"{config['method']}-{config['commit'][:8]}-{time.time_ns()}"
     steps, stats = fit.remote(config, run_id)
     out = Path("runs") / run_id
     out.mkdir(parents=True)
     (out / "steps.jsonl").write_text("".join(json.dumps(row) + "\n" for row in steps))
     (out / "summary.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(out, json.dumps(stats, indent=2))
+    return run_id
+
+
+def controls_config():
+    spec = tomllib.loads(Path("configs/train.toml").read_text())
+    variants = tomllib.loads(Path("configs/controls.toml").read_text())
+    shared = load_config()
+    common = {key: shared[key] for key in ("model", "revision", "seed", "max_new_tokens")}
+    return {
+        name: {**common, **spec["lora"], **spec[settings["recipe"]], **settings, "method": name}
+        for name, settings in variants.items()
+    }
+
+
+@app.local_entrypoint()
+def controls(only: str = ""):
+    """Train one variant at a time, saving completed runs locally and on the Volume."""
+    commit = revision()
+    configs = controls_config()
+    names = only.split(",") if only else list(configs)
+    prepare.remote(configs[names[0]])
+    for name in names:
+        run_training({**configs[name], "commit": commit})
 
 
 @app.function(image=eval_image, timeout=240, scaledown_window=2)

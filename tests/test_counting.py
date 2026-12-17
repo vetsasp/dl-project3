@@ -4,8 +4,8 @@ from itertools import combinations
 
 from PIL import Image
 
-from seeing.data import SIDE, SIZES, scenes
-from seeing.evaluation import prediction, summarize, tiles
+from seeing.data import SIDE, SIZES, scenes, training_pool
+from seeing.evaluation import prediction, reward, summarize, tiles
 from seeing.task_io import aligned, blank, conflict, image, manifest, missing, score, shuffled
 
 
@@ -39,6 +39,21 @@ def test_grid_preserves_pixels_in_row_major_order():
         for i, crop in enumerate(tiles(original, grid)):
             rebuilt.paste(crop, (i % grid * crop.width, i // grid * crop.height))
         assert rebuilt.tobytes() == original.tobytes()
+
+
+def test_range_control_holds_total_training_examples_fixed():
+    for high in (5, 10):
+        config = {"seed": 317, "train_seed": 41, "per_count": 1000 // high, "max_count": high}
+        pool = training_pool(config)
+        assert len({s.id for s in pool}) == len(pool) == 1000
+        assert Counter(s.answer for s in pool) == {i: 1000 // high for i in range(1, high + 1)}
+        assert all(s.split == "train" for s in pool)
+
+
+def test_reward_changes_only_adjacent_numeric_answers():
+    samples = ["2", "3", "4", "5.", "6", "3 or 4", ""]
+    assert [reward(s, 4) for s in samples] == [0, 0, 1, 0, 0, 0, 0]
+    assert [reward(s, 4, 0.5) for s in samples] == [0, 0.5, 1, 0.5, 0, 0, 0]
 
 
 def test_metrics_include_invalid_answers_and_distinguish_caption_from_image():

@@ -1,0 +1,36 @@
+# Overrides to train.toml. Seeds vary training order/adapter initialization, not data.
+[partial]
+recipe = "grpo"
+near_credit = 0.5
+
+[matched_lr]
+recipe = "grpo"
+lr = 0.00005
+
+[low]
+recipe = "sft"
+max_count = 5
+per_count = 200
+steps = 63
+
+[balanced]
+recipe = "sft"
+max_count = 10
+per_count = 100
+steps = 63
+
+[sft42]
+recipe = "sft"
+train_seed = 42
+
+[grpo42]
+recipe = "grpo"
+train_seed = 42
+
+[sft43]
+recipe = "sft"
+train_seed = 43
+
+[grpo43]
+recipe = "grpo"
+train_seed = 43
