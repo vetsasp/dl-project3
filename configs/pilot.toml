@@ -4,3 +4,4 @@ seed = 317
 batch_size = 8
 max_new_tokens = 8
 grids = [2, 3]
+tile_sides = [168, 252]

@@ -54,6 +54,15 @@ def summarize(rows):
         }
         if name == "conflict":
             metrics[name]["caption_rate"] = mean(r["prediction"] == r["claim"] for r in group)
+        if "empty" in group[0]:
+            metrics[name]["empty_crop_answers"] = dict(
+                Counter(
+                    text
+                    for row in group
+                    for text, empty in zip(row["raw"], row["empty"], strict=True)
+                    if empty
+                )
+            )
     for name in ("missing", "blank", "shuffled"):
         if name in metrics:
             metrics[name]["reliance_gap"] = (

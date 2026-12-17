@@ -45,7 +45,10 @@ gaps can indicate image dependence, but visual shortcuts such as foreground area
 One JSON line per `(split, id, condition)` records `source_id`, `target`, optional caption
 `claim`, `raw` strings, parsed `prediction`, and `correct`. Malformed outputs are incorrect.
 Tiling sums row-major crop counts; a single invalid crop invalidates the total. The smoke
-pilot compares full images against 2×2 and 3×3 grids using the same question. It also runs
+pilot compares full images against 2×2 and 3×3 grids using the same question. Each grid
+is tested at both 168 and 252 pixels per crop (bicubic resizing), so grid size and input
+resolution can be compared separately. `empty` flags identify all-white crops for analysis
+only; empty crops still go through the model. The pilot also runs
 full-image controls: aligned/contradictory captions, blank, missing, and shuffled images.
 With identical questions and greedy decoding, blank and missing need one completion each;
 shuffled reuses normal completions under a seeded permutation without fixed points.

@@ -84,12 +84,19 @@ def run(config):
             ]
         )
     for grid in config["grids"]:
-        name = f"tile_{grid}x{grid}"
         crops = [crop for im in images for crop in tiles(im, grid)]
-        answers = generate(name, crops, [QUESTION] * len(crops))
         k = grid**2
-        for i, scene in enumerate(samples):
-            rows.append(prediction(scene, name, answers[i * k : (i + 1) * k], source=scene))
+        for side in config["tile_sides"]:
+            name = f"tile_{grid}x{grid}_{side}px"
+            inputs = [c.resize((side, side), Image.Resampling.BICUBIC) for c in crops]
+            answers = generate(name, inputs, [QUESTION] * len(crops))
+            for i, scene in enumerate(samples):
+                row = prediction(scene, name, answers[i * k : (i + 1) * k], source=scene)
+                # Diagnostic only. No blank detection is used during inference.
+                row["empty"] = [
+                    c.getextrema() == ((255, 255),) * 3 for c in crops[i * k : (i + 1) * k]
+                ]
+                rows.append(row)
 
     return rows, {
         "metrics": summarize(rows),
