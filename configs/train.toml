@@ -14,3 +14,10 @@ batch_size = 2
 steps = 10
 group_size = 8
 lr = 0.000005
+
+[grpo]
+batch_size = 16
+steps = 125
+group_size = 8
+lr = 0.000005
+shared_prompt = true

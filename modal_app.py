@@ -98,13 +98,14 @@ def fit(config: dict, run_id: str):
 
 
 @app.local_entrypoint()
-def train(method: str):
+def train(method: str, seed: int = 41):
     spec = tomllib.loads(Path("configs/train.toml").read_text())
-    if method not in ("sft", "grpo_smoke"):
-        raise ValueError("Choose sft or grpo_smoke")
+    if method not in ("sft", "grpo_smoke", "grpo"):
+        raise ValueError("Choose sft, grpo or grpo_smoke")
     shared = load_config()
     config = {key: shared[key] for key in ("model", "revision", "seed", "max_new_tokens")}
     config.update(spec["lora"], **spec[method], method=method, commit=revision())
+    config["train_seed"] = seed
     run_id = f"{method}-{config['commit'][:8]}-{time.time_ns()}"
     prepare.remote(config)
     steps, stats = fit.remote(config, run_id)

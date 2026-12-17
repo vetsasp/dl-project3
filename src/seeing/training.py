@@ -38,17 +38,67 @@ def supervised_loss(model, processor, batch):
     return -completion_logps(model, inputs, tokens, mask)[mask].mean()
 
 
+def shared_rollouts(model, processor, inputs, size, limit):
+    """Branch a differentiable Qwen prompt cache into independent samples.
+
+    Fixed-size images and identical questions mean no prompt padding. Only the
+    sampled token IDs are detached; later log probabilities backprop through KV.
+    """
+    if not inputs.attention_mask.all():
+        raise ValueError("Shared rollout requires unpadded prompts")
+    output = model(**inputs, use_cache=True, logits_to_keep=1)
+    cache = output.past_key_values
+    cache.batch_repeat_interleave(size)
+    position = inputs.input_ids.size(1) + output.rope_deltas.repeat_interleave(size, dim=0)
+    logits = output.logits[:, -1].repeat_interleave(size, dim=0)
+    eos = inputs.input_ids.new_tensor(model.generation_config.eos_token_id)
+    pad = processor.tokenizer.pad_token_id
+    done = torch.zeros(len(logits), dtype=torch.bool, device=logits.device)
+    answers, scores = [], []
+    for i in range(limit):
+        logp = logits.float().log_softmax(-1)
+        token = torch.multinomial(logp.detach().exp(), 1).masked_fill(done[:, None], pad)
+        answers.append(token)
+        scores.append(logp.gather(1, token))
+        done |= torch.isin(token[:, 0], eos)
+        if done.all() or i + 1 == limit:
+            break
+        output = model(
+            input_ids=token,
+            position_ids=position + i,
+            past_key_values=cache,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        logits = output.logits[:, -1]
+    return torch.cat(answers, dim=1), torch.cat(scores, dim=1)
+
+
 def grpo_loss(model, processor, batch, config, log):
     """Single on-policy GRPO update, beta=0. No replay or stale policy."""
     size = config["group_size"]
     images = [s.render() for s in batch]
-    inputs = encode(
-        processor, [im for im in images for _ in range(size)], [QUESTION] * len(batch) * size
-    )
-    tokens, raw = generate(model, processor, inputs, config["max_new_tokens"], sample=True)
+    if config.get("shared_prompt"):
+        inputs = encode(processor, images, [QUESTION] * len(images))
+        tokens, logps = shared_rollouts(model, processor, inputs, size, config["max_new_tokens"])
+        raw = processor.batch_decode(tokens, skip_special_tokens=True)
+    else:
+        inputs = encode(
+            processor, [im for im in images for _ in range(size)], [QUESTION] * len(batch) * size
+        )
+        tokens, raw = generate(model, processor, inputs, config["max_new_tokens"], sample=True)
+        logps = None
     # Include the first EOS and exclude everything after it, even if PAD is itself an EOS.
     stops = torch.isin(tokens, tokens.new_tensor(model.generation_config.eos_token_id))
     mask = stops.cumsum(1) - stops.long() == 0
+    if logps is not None and log["step"] == 1:
+        # Compare one branch of every group to independent teacher forcing.
+        with torch.no_grad():
+            ref = completion_logps(model, inputs, tokens[::size], mask[::size])
+            diff = (ref - logps[::size]).abs()[mask[::size]]
+            log["cache_check_max_abs_logp"] = diff.max().item()
+            if not torch.isfinite(diff).all() or diff.max() > 0.5:
+                raise ValueError("Cached and full token log probabilities diverged")
     rewards = torch.tensor(
         [float(parse(text) == batch[i // size].answer) for i, text in enumerate(raw)],
         device=tokens.device,
@@ -63,7 +113,8 @@ def grpo_loss(model, processor, batch, config, log):
     )
     if not log["mixed_groups"]:
         return None
-    logps = completion_logps(model, inputs, tokens, mask)
+    if logps is None:
+        logps = completion_logps(model, inputs, tokens, mask)
     # At the first update the old policy equals the current one. The ratio is
     # numerically 1, but its gradient is the policy score; clipping is inactive.
     ratio = (logps - logps.detach()).exp()
