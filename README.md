@@ -2,6 +2,11 @@
 
 **Does training or inference-time scaffolding help a small vision-language model use visual evidence when counting?** We compare answers on the same scenes with and without images, and with accurate or misleading captions. NYU Deep Learning, Fall 2026, Project 3.
 
+**Held-out result:** SFT reached 91.4% accuracy and GRPO at the same learning rate
+reached 90.6%, versus 59.2% for the base model. Summing four crops fell to 46.6%
+for the base model, often double-counting split shapes. [Results and limitations](results/milestone-4/README.md)
+· [Paired tables](results/milestone-4/tables.md) · [Run ledger](results/README.md)
+
 ## First run
 
 From the repository root, with [uv](https://docs.astral.sh/uv/) and Make:

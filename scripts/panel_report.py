@@ -195,3 +195,6 @@ if __name__ == "__main__":
     )
     for folder in parser.parse_args().folders:
         report(folder)
+    print(
+        "See the [protocol](protocol.md) for model settings and the [report notes](README.md) for interpretation."
+    )

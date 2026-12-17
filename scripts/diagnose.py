@@ -100,3 +100,8 @@ if __name__ == "__main__":
     transfer(ROOT / "dev")
     for method in ("base_tile", "grpo_tile"):
         borders(ROOT / "dev", method, 2)
+    heldout = ROOT.parent / "milestone-4/test"
+    if heldout.exists():
+        print("Held-out boundaries")
+        borders(heldout, "base_tile", 2)
+        borders(heldout, "base_grid3", 3)
