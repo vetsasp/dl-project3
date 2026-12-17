@@ -1,0 +1,15 @@
+task: counting_normal
+dataset_path: json
+test_split: evaluation
+output_type: generate_until
+doc_to_text: question
+doc_to_visual: !function seeing.task_io.image
+doc_to_target: answer
+generation_kwargs:
+  max_new_tokens: 8
+  do_sample: false
+process_results: !function seeing.task_io.score
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true

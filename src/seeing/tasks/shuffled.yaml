@@ -1,0 +1,3 @@
+include: counting.yaml
+task: counting_shuffled
+doc_to_visual: !function seeing.task_io.shuffled

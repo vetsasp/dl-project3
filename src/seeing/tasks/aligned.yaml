@@ -1,0 +1,3 @@
+include: counting.yaml
+task: counting_aligned
+doc_to_text: !function seeing.task_io.aligned
