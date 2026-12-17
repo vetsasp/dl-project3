@@ -2,6 +2,16 @@
 
 All costs are USD before credits. Track cumulative usage with `modal billing report --for today --show-resources --json` filtered to `dl-project3` and the relevant dates. Billing can lag.
 
+| Milestone | Scheduled | Run date | Metered USD |
+|---|---|---|---:|
+| [1 — Counting pilot and crop resolution](#milestone-1--counting-pilot) | Dec 17 | Dec 17 | $0.0526 |
+| [2 — SFT, GRPO feasibility and paired development results](milestone-2/README.md) | Dec 18 | Dec 17 | $0.3496 |
+
+Project total through Milestone 2: **$0.4022** of the $20 target ($25 ceiling).
+Each completed milestone is tagged `milestone-N` in Git.
+
+## Milestone 1 — Counting pilot
+
 | Date | Run | Commit | Command | Modal app | Metered |
 |---|---|---|---|---|---:|
 | Dec 17 | Cache weights on CPU | setup | `modal run modal_app.py::warm` | `ap-MH1ltK41DLiUd0AzwNO5bj` | $0.0068 |

@@ -57,7 +57,27 @@ Report normal accuracy minus each blind accuracy separately. For contradictory c
 report image matches, caption matches and neither. Track answer histograms and runtime.
 Inspect errors around grid boundaries and empty tiles; the 1–10 training range omits empty scenes.
 
-## Milestones (December 2026)
+## Milestone 2: training and validation
+
+See [report notes, run IDs and analysis](results/milestone-2/README.md). To rebuild the
+comparison **without GPU charges**, use `make compare-dev` and `uv run scripts/plot_dev.py`.
+To reproduce the runs from scratch in a Modal workspace, run sequentially:
+
+```sh
+make task-check      # CPU: six YAML tasks × 20 smoke scenes
+make grpo-smoke      # H100: feasibility only; separate from SFT
+make sft             # H100: one epoch, prints the adapter ID
+make dev ADAPTER=sft-...   # substitute your adapter ID; H100: base and SFT, paired
+```
+
+Training starts independently from the pinned base model for each method. We save LoRA
+weights in `dl-project3-adapters` on Modal; the local `runs/` directories contain logs
+and predictions. To evaluate a new run use `uv run python scripts/compare_dev.py
+runs/<dev-run>/base.jsonl runs/<dev-run>/sft.jsonl`. The runner uses the lmms-eval 0.7.4
+`ConfigurableTask` API with [YAML tasks](src/seeing/tasks), a generated local JSON manifest,
+and a shared Transformers/PEFT backend. `test`, `ood_count` and `ood_style` remain held out.
+
+## Milestone targets (December 2026)
 
 - **17:** Validate the generator, scoring and Modal pilot; share the data contract.
 - **18:** Wire the same scoring into lmms-eval tasks. Run zero-shot dev and LoRA SFT;
@@ -70,12 +90,14 @@ Inspect errors around grid boundaries and empty tiles; the 1–10 training range
   runs across seeds where feasible. Freeze settings, then evaluate held-out splits.
 - **21–22:** Freeze results, review failures, plot, verify reproduction and submit.
 
-The training and benchmark integrations are planned work. The pilot does not access held-out data.
 See `AGENTS.md` for experiment and submission constraints.
 
 ## Acknowledgments
 
 The study follows Rahim Askarov's *Seeing or guessing?* proposal, including Jeet's
 image/text conflict test. The team’s Project 2 code informed the Modal setup. OpenAI coding
-assistance was used for scaffolding, implementation and checks. Model:
+assistance was used for scaffolding, training code, evaluation, analysis and checks. The
+experiments use [PEFT](https://github.com/huggingface/peft),
+[lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and
+[Transformers](https://github.com/huggingface/transformers). Model:
 [Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct).
