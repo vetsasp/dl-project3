@@ -1,0 +1,6 @@
+model = "Qwen/Qwen2.5-VL-3B-Instruct"
+revision = "66285546d2b821cf421d4f5eb2576359d3770cd3"
+seed = 317
+batch_size = 8
+max_new_tokens = 8
+grids = [2, 3]
