@@ -2,6 +2,42 @@
 
 **Target:** Dec 19, 2026. **Run date:** Dec 17. [Ledger](../README.md).
 
+## Findings
+
+On development scenes, GRPO improved on the untrained model by 17.5 percentage
+points but trailed SFT by 13.5. SFT also handled conflicting captions best.
+The proposed GRPO advantage did not reproduce under this recipe.
+
+| Model | Normal | Aligned | Conflict | Matched false caption | Blank | Missing | Shuffled |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Base | 63.5% | 100% | 26% | 60% | 0% | 10% | 11.5% |
+| Base + tiles | 48% | 16.5% | 18.5% | 8% | 0% | 0% | 7.5% |
+| SFT | 94.5% | 100% | 52% | 36% | 0% | 10% | 9% |
+| GRPO | 81% | 100% | 33% | 55.5% | 0% | 10% | 9% |
+| GRPO + tiles | 46.5% | 18% | 17.5% | 7.5% | 0% | 0% | 7% |
+
+![Development comparison and training](comparison.png)
+
+**Boundary errors.** On intact scenes, base + tiles scored 77/78. When a box
+crossed a grid line, accuracy fell to 19/122; all 103 errors were overcounts.
+All 168 empty tiles got zero. Crossing scenes had more shapes (6.67 vs 3.67);
+averaging within-count differences equally still gave a 76.3-point deficit.
+This association is consistent with double counting; it is not a randomized
+intervention. GRPO + tiles scored 77/78 intact and 16/122 crossing.
+
+![Two five-shape examples with row-major tile answers; a split square is counted twice](boundaries.png)
+
+**CountBenchQA.** Base scored 159/200 (79.5%), SFT 162 (81%) and GRPO 158 (79%).
+Relative to base, SFT fixed five and lost two; GRPO fixed two and lost three.
+Paired 95% bootstrap intervals (5,000 draws, seed 317) were [−1, +4] and
+[−3, +1.5] percentage points respectively. Neither rules out a modest regression.
+The [raw data and summary](dev) cover 6,000 synthetic and 600 public decisions.
+
+| Run | Commit | Modal app | Metered USD |
+|---|---|---|---:|
+| GRPO | `11429f5` | `ap-z92GNa4NgcevEBO7OwIjFZ` | $0.2306 |
+| Five-way dev and public | `118026d` | `ap-6FRKiU91u2oY2oMLPep0yp` | $0.3472 |
+
 ## Protocol
 
 We ask whether group-relative policy optimization (GRPO) beats supervised fine-tuning
@@ -58,6 +94,12 @@ The examples differ between windows, so this is a training diagnostic. The maxim
 first-batch deviation from teacher-forced log probabilities was 0.000014 or less.
 [GRPO](grpo/summary.json) used 172.2 training seconds and 43.48 GiB peak allocated,
 versus [SFT](../milestone-2/sft/summary.json) at 135.1 seconds and 30.16 GiB.
+
+Balanced exposure did not imply balanced GRPO gradients. Only 122 of the 600 scenes
+with counts 1–3 yielded mixed rewards, compared with 913 of 1,000 scenes at 6–10.
+At count 10, 36/200 groups had **no** correct response. Both all-right and all-wrong
+groups have zero centered advantage, so a graded reward could help on hard scenes
+if the sampled wrong counts differ in how close they are.
 
 ## Reproduction
 

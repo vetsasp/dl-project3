@@ -6,8 +6,9 @@ All costs are USD before credits. Track cumulative usage with `modal billing rep
 |---|---|---|---:|
 | [1 — Counting pilot and crop resolution](#milestone-1--counting-pilot) | Dec 17 | Dec 17 | $0.0526 |
 | [2 — SFT, GRPO feasibility and paired development results](milestone-2/README.md) | Dec 18 | Dec 17 | $0.3496 |
+| [3 — GRPO, tiling and public transfer](milestone-3/README.md) | Dec 19 | Dec 17 | $0.5778 |
 
-Project total through Milestone 2: **$0.4022** of the $20 target ($25 ceiling).
+Project total through Milestone 3: **$0.9801** of the $20 target ($25 ceiling).
 Each completed milestone is tagged `milestone-N` in Git.
 
 ## Milestone 1 — Counting pilot

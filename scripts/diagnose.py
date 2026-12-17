@@ -23,6 +23,7 @@ def training(folder):
     pool = {s.id: s.answer for s in scenes("train", config["seed"])}
     size = config["group_size"]
     hits = Counter()
+    mixed = Counter()
     for row in logs:
         for i, (key, target, rewards) in enumerate(
             zip(row["ids"], row["targets"], row["rewards"], strict=True)
@@ -31,8 +32,10 @@ def training(folder):
             samples = row["raw"][i * size : (i + 1) * size]
             assert rewards == [float(parse(s) == target) for s in samples]
             hits[sum(rewards)] += 1
+            mixed[target] += int(0 < sum(rewards) < size)
     assert not pool
     print("Correct per group", sorted(hits.items()))
+    print("Mixed groups by target", sorted(mixed.items()))
     print(
         "First/last 25 mean reward",
         [mean(r["reward"] for r in part) for part in (logs[:25], logs[-25:])],
