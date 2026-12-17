@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from itertools import combinations
 
@@ -5,6 +6,7 @@ from PIL import Image
 
 from seeing.data import SIDE, SIZES, scenes
 from seeing.evaluation import prediction, summarize, tiles
+from seeing.task_io import aligned, blank, conflict, image, manifest, missing, score, shuffled
 
 
 def test_splits_are_balanced_disjoint_and_drawable():
@@ -54,3 +56,23 @@ def test_metrics_include_invalid_answers_and_distinguish_caption_from_image():
     assert stats["blank"]["reliance_gap"] == 1
     assert stats["conflict"]["accuracy"] == stats["conflict"]["caption_rate"] == 1 / 3
     assert stats["tile"]["accuracy"] == 0
+
+
+def test_lmms_stress_inputs_preserve_labels_and_swap_only_the_intended_evidence(tmp_path):
+    samples = list(scenes("smoke"))
+    by_id = {s.id: s for s in samples}
+    path = manifest(tmp_path, samples, seed=317)
+    docs = [json.loads(line) for line in path.read_text().splitlines()]
+    assert len({d["question"] for d in docs}) == 1
+    assert sorted(d["shuffled_id"] for d in docs) == sorted(by_id)
+    for doc in docs:
+        original = by_id[doc["id"]]
+        other = by_id[doc["shuffled_id"]]
+        assert other.id != original.id
+        assert image(doc)[0].tobytes() == original.render().tobytes()
+        assert shuffled(doc)[0].tobytes() == other.render().tobytes()
+        assert missing(doc) == []
+        assert blank(doc)[0].getextrema() == ((255, 255),) * 3
+        assert aligned(doc).replace(str(original.answer), str(original.claim)) == conflict(doc)
+        assert score(doc, [str(original.claim)])["acc"] == 0
+        assert score(doc, [str(original.answer)])["acc"] == 1

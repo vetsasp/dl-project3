@@ -1,4 +1,4 @@
-.PHONY: setup smoke check pilot
+.PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev
 
 setup:
 	uv sync --locked
@@ -13,3 +13,18 @@ check:
 
 pilot:
 	uv run modal run modal_app.py::pilot
+
+task-check:
+	uv run modal run modal_app.py::task_check
+
+grpo-smoke:
+	uv run modal run modal_app.py::train --method grpo_smoke
+
+sft:
+	uv run modal run modal_app.py::train --method sft
+
+dev:
+	uv run modal run modal_app.py::dev --adapter "$(ADAPTER)"
+
+compare-dev:
+	uv run python scripts/compare_dev.py results/milestone-2/dev/base.jsonl results/milestone-2/dev/sft.jsonl

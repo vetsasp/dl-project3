@@ -30,6 +30,22 @@ learning = base.uv_pip_install("peft==0.17.1")
 train_image = learning.add_local_dir(
     "src/seeing", remote_path="/project/src/seeing", ignore=["**/__pycache__/**"]
 )
+# Only the task API is used; omit unrelated video, judge and model integrations.
+eval_image = (
+    learning.uv_pip_install(
+        "datasets==4.4.1",
+        "evaluate==0.4.6",
+        "huggingface-hub==0.36.0",
+        "sacrebleu==2.5.1",
+        "loguru==0.7.3",
+        "tenacity==9.1.2",
+        "pytz",
+        "pyyaml",
+    )
+    .uv_pip_install("lmms-eval==0.7.4", extra_options="--no-deps")
+    .env({"HF_DATASETS_CACHE": "/tmp/datasets", "HF_HUB_OFFLINE": "1"})
+    .add_local_dir("src/seeing", remote_path="/project/src/seeing", ignore=["**/__pycache__/**"])
+)
 resources = {"image": image, "volumes": {"/hf": cache}, "max_containers": 1, "scaledown_window": 2}
 
 
@@ -97,6 +113,59 @@ def train(method: str):
     (out / "steps.jsonl").write_text("".join(json.dumps(row) + "\n" for row in steps))
     (out / "summary.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(out, json.dumps(stats, indent=2))
+
+
+@app.function(image=eval_image, timeout=240, scaledown_window=2)
+def task_check():
+    import tempfile
+
+    from seeing.data import scenes
+    from seeing.dev import counting_tasks
+    from seeing.task_io import manifest
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = manifest(Path(folder), list(scenes("smoke")), 317)
+        for name, task in counting_tasks(path):
+            docs = list(task.test_docs())
+            for doc in docs:
+                assert len(task.doc_to_visual(doc)) == int(name != "missing")
+                assert task.process_results(doc, [str(doc["answer"])])["acc"] == 1
+                assert task.process_results(doc, [str(doc["claim"])])["acc"] == 0
+            print(name, len(docs), task.doc_to_text(docs[0]))
+
+
+@app.function(
+    image=eval_image,
+    volumes={"/hf": cache, "/adapters": adapters},
+    gpu="H100",
+    timeout=900,
+    max_containers=1,
+    scaledown_window=2,
+)
+def validate(config: dict, adapter: str):
+    from seeing.dev import compare
+
+    cache.reload()
+    adapters.reload()
+    return compare(config, Path("/adapters") / adapter)
+
+
+@app.local_entrypoint()
+def dev(adapter: str):
+    if not adapter.startswith("sft-") or Path(adapter).name != adapter:
+        raise ValueError("Specify the SFT run ID printed by train")
+    config = load_config()
+    config.pop("grids")
+    config.pop("tile_sides")
+    config.update(commit=revision(), split="dev")
+    prepare.remote(config)
+    rows, stats = validate.remote(config, adapter)
+    out = Path("runs") / f"dev-{config['commit'][:8]}-{time.time_ns()}"
+    out.mkdir(parents=True)
+    for name, records in rows.items():
+        (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    (out / "summary.json").write_text(json.dumps(stats, indent=2) + "\n")
+    print(out)
 
 
 @app.local_entrypoint()
