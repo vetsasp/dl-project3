@@ -1,0 +1,16 @@
+[lora]
+rank = 8
+alpha = 16
+train_seed = 41
+max_grad_norm = 1.0
+
+[sft]
+batch_size = 16
+steps = 125
+lr = 0.00005
+
+[grpo_smoke]
+batch_size = 2
+steps = 10
+group_size = 8
+lr = 0.000005
