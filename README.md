@@ -75,7 +75,14 @@ weights in `dl-project3-adapters` on Modal; the local `runs/` directories contai
 and predictions. To evaluate a new run use `uv run python scripts/compare_dev.py
 runs/<dev-run>/base.jsonl runs/<dev-run>/sft.jsonl`. The runner uses the lmms-eval 0.7.4
 `ConfigurableTask` API with [YAML tasks](src/seeing/tasks), a generated local JSON manifest,
-and a shared Transformers/PEFT backend. `test`, `ood_count` and `ood_style` remain held out.
+and a shared Transformers/PEFT backend.
+
+## Milestone 3: GRPO, tiling and public transfer
+
+The [five-way comparison](results/milestone-3/README.md) uses identical training IDs for
+SFT and GRPO, a 2×2 tile harness and a fixed sample of [CountBenchQA](https://huggingface.co/datasets/vikhyatk/CountBenchQA).
+Run `make grpo`, then `make comparison SFT=sft-... GRPO=grpo-...` with your run IDs.
+`uv run python scripts/diagnose.py` rebuilds the training and failure diagnostics offline.
 
 ## Milestone targets (December 2026)
 
