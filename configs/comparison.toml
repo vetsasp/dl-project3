@@ -1,0 +1,11 @@
+batch_size = 32
+crop_side = 252
+grid = 2
+
+[benchmark]
+dataset = "vikhyatk/CountBenchQA"
+revision = "76d600309e9d6147bd3713b4cd431518ac1206c8"
+file = "data/test-00000-of-00001.parquet"
+sha256 = "a3345e936f1c78742038c906314fb440a5b8e206d66468a64d3cdb05d81190bd"
+size = 200
+max_side = 672

@@ -1,4 +1,5 @@
-.PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev
+.PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev grpo comparison
+SEED ?= 41
 
 setup:
 	uv sync --locked
@@ -20,8 +21,11 @@ task-check:
 grpo-smoke:
 	uv run modal run modal_app.py::train --method grpo_smoke
 
-sft:
-	uv run modal run modal_app.py::train --method sft
+sft grpo:
+	uv run modal run modal_app.py::train --method $@ --seed $(SEED)
+
+comparison:
+	uv run modal run modal_app.py::comparison --sft "$(SFT)" --grpo "$(GRPO)"
 
 dev:
 	uv run modal run modal_app.py::dev --adapter "$(ADAPTER)"

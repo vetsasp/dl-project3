@@ -52,10 +52,17 @@ resources = {"image": image, "volumes": {"/hf": cache}, "max_containers": 1, "sc
 @app.function(**resources, timeout=900)
 def prepare(config: dict):
     """Fetch weights before starting the GPU clock."""
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import hf_hub_download, snapshot_download
 
     snapshot_download(config["model"], revision=config["revision"], ignore_patterns=["*.md"])
+    parquet = None
+    if "benchmark" in config:
+        spec = config["benchmark"]
+        parquet = hf_hub_download(
+            spec["dataset"], spec["file"], repo_type="dataset", revision=spec["revision"]
+        )
     cache.commit()
+    return parquet
 
 
 @app.function(**resources, gpu="L4", timeout=600)
@@ -172,6 +179,53 @@ def dev(adapter: str):
 @app.local_entrypoint()
 def warm():
     prepare.remote(load_config())
+
+
+@app.function(
+    image=eval_image,
+    volumes={"/hf": cache, "/adapters": adapters},
+    gpu="H100",
+    timeout=1500,
+    max_containers=1,
+    scaledown_window=2,
+)
+def run_study(config: dict, parquet: str | None):
+    from seeing.study import study
+
+    cache.reload()
+    adapters.reload()
+    return study(config, parquet)
+
+
+def study_config():
+    config = load_config()
+    config.pop("grids")
+    config.pop("tile_sides")
+    config.update(tomllib.loads(Path("configs/comparison.toml").read_text()))
+    config.update(commit=revision(), split="dev", train_seed=41)
+    return config
+
+
+def save_study(config, rows, stats):
+    out = Path("runs") / f"{config['split']}-{config['commit'][:8]}-{time.time_ns()}"
+    out.mkdir(parents=True)
+    for name, records in rows.items():
+        (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    (out / "summary.json").write_text(json.dumps(stats, indent=2) + "\n")
+    print(out, flush=True)
+    for name, score in stats["scores"].items():
+        print(name, score.get("lmms_accuracy", score.get("accuracy")), flush=True)
+
+
+@app.local_entrypoint()
+def comparison(sft: str, grpo: str):
+    config = study_config()
+    config["models"] = {"base": None, "sft": sft, "grpo": grpo}
+    for method, name in list(config["models"].items())[1:]:
+        if Path(name).name != name or not name.startswith(method + "-"):
+            raise ValueError(f"Expected a {method} run ID")
+    parquet = prepare.remote(config)
+    save_study(config, *run_study.remote(config, parquet))
 
 
 @app.local_entrypoint()

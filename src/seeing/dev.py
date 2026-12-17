@@ -10,9 +10,10 @@ import torch
 from lmms_eval.api.task import ConfigurableTask
 from lmms_eval.utils import load_yaml_config
 from peft import PeftModel
+from PIL import Image
 
 from .data import scenes
-from .evaluation import prediction, summarize
+from .evaluation import prediction, summarize, tiles
 from .model import encode, generate, load
 from .task_io import manifest
 
@@ -26,12 +27,37 @@ def counting_tasks(path):
         yield spec["task"].removeprefix("counting_"), ConfigurableTask(config=spec)
 
 
-def evaluate(model, processor, config, samples, tasks):
+def infer(model, processor, task, docs, config, grid, caption):
+    """Each input is a full image or a single crop; keep groups in row-major order."""
+    outputs = []
+    n = grid**2
+    bs = max(1, config["batch_size"] // n)
+    side = config.get("crop_side")
+    for i in range(0, len(docs), bs):
+        images, texts = [], []
+        for doc in docs[i : i + bs]:
+            prompt = task.doc_to_text(doc)
+            if grid > 1 and caption:
+                prompt = "The caption refers to the whole scene. Count only this crop.\n" + prompt
+            texts.extend([prompt] * n)
+            for image in task.doc_to_visual(doc):
+                if grid == 1:
+                    images.append(image)
+                else:
+                    images.extend(
+                        c.resize((side, side), Image.Resampling.BICUBIC) for c in tiles(image, grid)
+                    )
+        inputs = encode(processor, images or None, texts)
+        _, raw = generate(model, processor, inputs, config["max_new_tokens"])
+        outputs.extend(raw[j : j + n] for j in range(0, len(raw), n))
+    return outputs
+
+
+def evaluate(model, processor, config, samples, tasks, grid=1):
     rows = []
     timings = {}
     scores = {}
     by_id = {s.id: s for s in samples}
-    batch_size = config["batch_size"]
     normal = {}
     for name, task in tasks:
         started = time.monotonic()
@@ -46,13 +72,9 @@ def evaluate(model, processor, config, samples, tasks):
             outputs = [normal[d["shuffled_id"]] for d in docs]
         else:
             requests = docs[:1] if name in {"missing", "blank"} else docs
-            for i in range(0, len(requests), batch_size):
-                batch = requests[i : i + batch_size]
-                texts = [task.doc_to_text(d) for d in batch]
-                images = [im for d in batch for im in task.doc_to_visual(d)]
-                inputs = encode(processor, images or None, texts)
-                _, raw = generate(model, processor, inputs, generation["max_new_tokens"])
-                outputs.extend(raw)
+            outputs = infer(
+                model, processor, task, requests, config, grid, name in {"aligned", "conflict"}
+            )
             if name in {"missing", "blank"}:
                 outputs *= len(docs)
         correctness = []
@@ -64,8 +86,9 @@ def evaluate(model, processor, config, samples, tasks):
             if name in {"missing", "blank"}:
                 source = None
             claim = {"aligned": scene.answer, "conflict": scene.claim}.get(name)
-            row = prediction(scene, name, [raw], source=source, claim=claim)
-            score = task.process_results(doc, [raw])["acc"]
+            row = prediction(scene, name, raw, source=source, claim=claim)
+            answer = raw[0] if grid == 1 else str(row["prediction"])
+            score = task.process_results(doc, [answer])["acc"]
             if score != row["correct"] or task.doc_to_target(doc) != scene.answer:
                 raise ValueError(f"Scoring mismatch for {scene.id} in {name}")
             rows.append(row)
