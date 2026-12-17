@@ -1,0 +1,28 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "seed": 317,
+    "max_new_tokens": 8,
+    "rank": 8,
+    "alpha": 16,
+    "train_seed": 43,
+    "max_grad_norm": 1.0,
+    "batch_size": 16,
+    "steps": 125,
+    "group_size": 8,
+    "lr": 5e-06,
+    "shared_prompt": true,
+    "recipe": "grpo",
+    "method": "grpo43",
+    "commit": "5f3e8212a2beb50a2ec6e39bd8db9dce285deb80"
+  },
+  "adapter": "grpo43-5f3e8212-1797541162633539954",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "peak_allocated_gib": 43.493552684783936,
+  "trainable_params": 1843200,
+  "updates": 125,
+  "training_s": 124.23861314800001,
+  "mixed_groups": 1275,
+  "mean_reward": 0.63725
+}

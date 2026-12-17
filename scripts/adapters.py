@@ -9,7 +9,7 @@ from pathlib import Path
 from audit import read
 
 from seeing.data import training_pool
-from seeing.evaluation import reward
+from seeing.evaluation import parse, reward
 
 
 def verify(folder):
@@ -21,7 +21,7 @@ def verify(folder):
     assert sum("grad_norm" in row for row in logs) == stats["updates"]
     assert [key for row in logs for key in row["ids"]] == [s.id for s in pool]
     assert [n for row in logs for n in row["targets"]] == [s.answer for s in pool]
-    groups = 0
+    groups = exact_mixed = correct = answers = 0
     for i, row in enumerate(logs, 1):
         assert i == row["step"]
         assert len(row["ids"]) == min(
@@ -36,8 +36,18 @@ def verify(folder):
                 raw = row["raw"][j * size : (j + 1) * size]
                 assert group == [reward(text, target, config.get("near_credit", 0)) for text in raw]
                 groups += int(len(set(group)) > 1)
+                hits = sum(parse(text) == target for text in raw)
+                exact_mixed += int(0 < hits < size)
+                answers += size
+                correct += hits
     if "group_size" in config:
         assert groups == stats["mixed_groups"]
+        print(
+            config["method"],
+            f"exact {correct}/{answers}",
+            f"mixed {groups}",
+            f"mixed under exact {exact_mixed}",
+        )
     return config["method"], stats["adapter"]
 
 

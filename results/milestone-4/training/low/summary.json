@@ -1,0 +1,28 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "seed": 317,
+    "max_new_tokens": 8,
+    "rank": 8,
+    "alpha": 16,
+    "train_seed": 41,
+    "max_grad_norm": 1.0,
+    "batch_size": 16,
+    "steps": 63,
+    "lr": 5e-05,
+    "recipe": "sft",
+    "max_count": 5,
+    "per_count": 200,
+    "method": "low",
+    "commit": "5f3e8212a2beb50a2ec6e39bd8db9dce285deb80"
+  },
+  "adapter": "low-5f3e8212-1797540699627269044",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "peak_allocated_gib": 28.552879810333252,
+  "trainable_params": 1843200,
+  "updates": 63,
+  "training_s": 50.97865550700004,
+  "first_10_loss": 0.0960712879896164,
+  "last_10_loss": 0.04367831645067781
+}
