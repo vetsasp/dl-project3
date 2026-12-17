@@ -219,7 +219,7 @@ def warm():
     image=eval_image,
     volumes={"/hf": cache, "/adapters": adapters},
     gpu="H100",
-    timeout=1500,
+    timeout=2100,
     max_containers=1,
     scaledown_window=2,
 )
@@ -298,6 +298,41 @@ def panel(manifest: str):
     config = panel_config(manifest)
     prepare.remote(config)
     save_study(config, *run_study.remote(config, None))
+
+
+@app.local_entrypoint()
+def heldout(manifest: str, split: str = "all"):
+    """Run the tagged protocol only. Optional split is for resuming interrupted runs."""
+    config = panel_config(manifest)
+    subprocess.run(
+        [
+            "git",
+            "diff",
+            "--exit-code",
+            "milestone-4-freeze",
+            "--",
+            "configs",
+            "src",
+            "modal_app.py",
+        ],
+        check=True,
+    )
+    config["freeze"] = subprocess.check_output(
+        ["git", "rev-parse", "milestone-4-freeze^{commit}"], text=True
+    ).strip()
+    splits = ("test", "ood_count", "ood_style")
+    if split != "all" and split not in splits:
+        raise ValueError("Choose test, ood_count, ood_style or all")
+    prepare.remote(config)
+    for name in splits if split == "all" else [split]:
+        job = {**config, "split": name}
+        if name != "test":
+            # The range-restriction and grid-size studies concern in-domain scenes.
+            job["models"] = {
+                k: v for k, v in config["models"].items() if k not in ("low", "balanced")
+            }
+            job.pop("extra_grid")
+        save_study(job, *run_study.remote(job, None))
 
 
 @app.local_entrypoint()

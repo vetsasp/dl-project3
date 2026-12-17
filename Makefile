@@ -1,4 +1,4 @@
-.PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev grpo comparison controls panel
+.PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev grpo comparison controls panel heldout
 SEED ?= 41
 MANIFEST ?= runs/adapters.json
 
@@ -31,8 +31,8 @@ comparison:
 controls:
 	uv run modal run modal_app.py::controls
 
-panel:
-	uv run modal run modal_app.py::panel --manifest "$(MANIFEST)"
+panel heldout:
+	uv run modal run modal_app.py::$@ --manifest "$(MANIFEST)"
 
 dev:
 	uv run modal run modal_app.py::dev --adapter "$(ADAPTER)"
