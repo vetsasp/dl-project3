@@ -18,7 +18,7 @@ The pilot uses the pinned Qwen2.5-VL-3B-Instruct revision in `configs/pilot.toml
 the weights into the `dl-project3-hf` Modal Volume on CPU before requesting a GPU. The Modal
 image contains the GPU dependencies. Commit code and configuration changes before a run.
 `runs/pilot-*/` receives `summary.json` and `predictions.jsonl`; these local scratch runs are
-ignored. Curated results go in `results/`. The pilot uses Transformers directly.
+ignored. See the [experiment ledger and pilot results](results/README.md). The pilot uses Transformers directly.
 
 ## Data contract
 

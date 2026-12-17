@@ -5,9 +5,31 @@ All costs are USD before credits. Track cumulative usage with `modal billing rep
 | Date | Run | Commit | Command | Modal app | Metered |
 |---|---|---|---|---|---:|
 | Dec 17 | Cache weights on CPU | setup | `modal run modal_app.py::warm` | `ap-MH1ltK41DLiUd0AzwNO5bj` | $0.0068 |
-| Dec 17 | [Native pilot](pilot-native/summary.json) | `6e3950c` | `make pilot` | `ap-AbibmUH13Kv6N7JA1OBU3A` | $0.0207 |
+| Dec 17 | [Native pilot](pilot-native/summary.json) | `6e3950c` | `make pilot` | `ap-AbibmUH13Kv6N7JA1OBU3A` | $0.0254 |
+| Dec 17 | [Resolution control](pilot-resolution/summary.json) | `eb387a5` | `make pilot` | `ap-F5cXktq1uWHnfuJJvG9D9n` | $0.0204 |
 
 The smoke split is for debugging, not final accuracy estimates. On the first 20 scenes, the
 native 2×2 grid used 252-pixel crops and 3×3 used 168-pixel crops. All 18 empty 252-pixel
 crops produced zero, but all 76 empty 168-pixel crops produced one. This motivated crossing
 grid and crop resolution in a second pilot. Both runs use the same scenes, not independent samples.
+
+## Dec 17 smoke observations
+
+Qwen2.5-VL-3B-Instruct, bfloat16, greedy decoding, NVIDIA L4, seed 317. The two runs
+reproduced all shared raw outputs. The native pilot cost about $0.00127 per scene including
+all controls, native grids and startup, excluding the separate weight download. This is
+not a training cost estimate.
+
+| Grid | 168×168 per crop | 252×252 per crop |
+|---|---:|---:|
+| 2×2 | 1/20 correct | 7/20 correct |
+| 3×3 | 0/20 correct | 3/20 correct |
+
+Across grids the same 94 empty crops produced `1` at 168 pixels and `0` at 252 pixels.
+These are repetitions of identical white inputs, not 94 independent scenes. Hold crop
+resolution fixed for the main grid comparison and investigate boundary splits separately.
+
+Full-image counts were correct on 13/20 scenes; a correct caption raised that to 20/20.
+With a wrong caption the model followed the image on 4/20, the caption on 12/20 and neither
+on 4/20. Of the 13 previously correct, seven switched to the incorrect caption. Missing,
+blank and shuffled images scored 2/20, 0/20 and 1/20 respectively.
