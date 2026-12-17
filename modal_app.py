@@ -262,6 +262,44 @@ def comparison(sft: str, grpo: str):
     save_study(config, *run_study.remote(config, parquet))
 
 
+def panel_config(manifest):
+    """Use explicit adapter IDs, including both main checkpoints from earlier milestones."""
+    config = study_config()
+    config.pop("benchmark")
+    controls = controls_config()
+    spec = tomllib.loads(Path("configs/train.toml").read_text())
+    expected = {
+        name: {
+            **spec["lora"],
+            **spec[name],
+            **{k: config[k] for k in ("model", "revision", "seed", "max_new_tokens")},
+        }
+        for name in ("sft", "grpo")
+    }
+    expected.update(controls)
+    models = json.loads(Path(manifest).read_text())
+    if set(models) != set(expected):
+        raise ValueError("Provide exactly one ID per main and control adapter")
+    for method, name in models.items():
+        if Path(name).name != name or not name.startswith(method + "-"):
+            raise ValueError(f"Expected {method} adapter ID")
+    config.update(
+        models={"base": None, **models},
+        expected=expected,
+        cache_inputs=True,
+        extra_grid=3,
+        normal_only=["low", "balanced"],
+    )
+    return config
+
+
+@app.local_entrypoint()
+def panel(manifest: str):
+    config = panel_config(manifest)
+    prepare.remote(config)
+    save_study(config, *run_study.remote(config, None))
+
+
 @app.local_entrypoint()
 def pilot():
     config = load_config()

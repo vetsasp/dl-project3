@@ -71,6 +71,9 @@ def study(config, parquet=None):
     model, processor = load(config)
     rows = {}
     stats = {"config": config, "gpu": torch.cuda.get_device_name(), "scores": {}}
+    # Keep only input tensors, local to this split. All models still do independent
+    # vision and language forward passes; timings include preprocessing on first use.
+    cache = {} if config.get("cache_inputs") else None
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         samples = list(scenes(config["split"], config["seed"]))
@@ -80,18 +83,27 @@ def study(config, parquet=None):
             if adapter:
                 path = Path("/adapters") / adapter
                 train = json.loads((path / "run.json").read_text())["config"]
-                if train["method"] != label or any(
-                    train[k] != config[k] for k in ("model", "revision", "seed", "train_seed")
-                ):
+                expected = config.get("expected", {}).get(label)
+                if expected is None:
+                    expected = {k: config[k] for k in ("model", "revision", "seed", "train_seed")}
+                if train["method"] != label or any(train[k] != v for k, v in expected.items()):
                     raise ValueError(f"Mismatched checkpoint {adapter}")
                 model = PeftModel.from_pretrained(model, path).eval()
             print(label, flush=True)
-            rows[label], stats["scores"][label] = evaluate(model, processor, config, samples, tasks)
+            chosen = tasks[:1] if label in config.get("normal_only", []) else tasks
+            rows[label], stats["scores"][label] = evaluate(
+                model, processor, config, samples, chosen, cache=cache
+            )
             if label in ("base", "grpo"):
                 name = f"{label}_tile"
                 rows[name], stats["scores"][name] = evaluate(
-                    model, processor, config, samples, tasks, config["grid"]
+                    model, processor, config, samples, tasks, config["grid"], cache
                 )
+                if config.get("extra_grid"):
+                    name = f"{label}_grid3"
+                    rows[name], stats["scores"][name] = evaluate(
+                        model, processor, config, samples, tasks[:1], config["extra_grid"], cache
+                    )
             if public:
                 name = f"{label}_public"
                 rows[name], stats["scores"][name] = public_eval(model, processor, config, public)

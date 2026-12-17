@@ -27,33 +27,45 @@ def counting_tasks(path):
         yield spec["task"].removeprefix("counting_"), ConfigurableTask(config=spec)
 
 
-def infer(model, processor, task, docs, config, grid, caption):
+def infer(model, processor, task, docs, config, grid, caption, cache=None):
     """Each input is a full image or a single crop; keep groups in row-major order."""
     outputs = []
     n = grid**2
     bs = max(1, config["batch_size"] // n)
     side = config.get("crop_side")
     for i in range(0, len(docs), bs):
-        images, texts = [], []
-        for doc in docs[i : i + bs]:
-            prompt = task.doc_to_text(doc)
-            if grid > 1 and caption:
-                prompt = "The caption refers to the whole scene. Count only this crop.\n" + prompt
-            texts.extend([prompt] * n)
-            for image in task.doc_to_visual(doc):
-                if grid == 1:
-                    images.append(image)
-                else:
-                    images.extend(
-                        c.resize((side, side), Image.Resampling.BICUBIC) for c in tiles(image, grid)
-                    )
-        inputs = encode(processor, images or None, texts)
+        batch = docs[i : i + bs]
+        key = (grid, side, task.config.task, tuple(doc["id"] for doc in batch))
+        if cache is not None and key in cache:
+            inputs = cache[key]
+        else:
+            inputs = encode_docs(processor, task, batch, grid, side, caption)
+            if cache is not None:
+                cache[key] = inputs
         _, raw = generate(model, processor, inputs, config["max_new_tokens"])
         outputs.extend(raw[j : j + n] for j in range(0, len(raw), n))
     return outputs
 
 
-def evaluate(model, processor, config, samples, tasks, grid=1):
+def encode_docs(processor, task, batch, grid, side, caption):
+    n = grid**2
+    images, texts = [], []
+    for doc in batch:
+        prompt = task.doc_to_text(doc)
+        if grid > 1 and caption:
+            prompt = "The caption refers to the whole scene. Count only this crop.\n" + prompt
+        texts.extend([prompt] * n)
+        for image in task.doc_to_visual(doc):
+            if grid == 1:
+                images.append(image)
+            else:
+                images.extend(
+                    c.resize((side, side), Image.Resampling.BICUBIC) for c in tiles(image, grid)
+                )
+    return encode(processor, images or None, texts)
+
+
+def evaluate(model, processor, config, samples, tasks, grid=1, cache=None):
     rows = []
     timings = {}
     scores = {}
@@ -73,7 +85,14 @@ def evaluate(model, processor, config, samples, tasks, grid=1):
         else:
             requests = docs[:1] if name in {"missing", "blank"} else docs
             outputs = infer(
-                model, processor, task, requests, config, grid, name in {"aligned", "conflict"}
+                model,
+                processor,
+                task,
+                requests,
+                config,
+                grid,
+                name in {"aligned", "conflict"},
+                cache,
             )
             if name in {"missing", "blank"}:
                 outputs *= len(docs)

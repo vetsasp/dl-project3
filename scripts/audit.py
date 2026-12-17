@@ -17,6 +17,15 @@ def audit(folder):
     stats = json.loads((folder / "summary.json").read_text())
     cfg = stats["config"]
     samples = {s.id: s for s in scenes(cfg["split"], cfg["seed"])}
+    expected = set(cfg["models"])
+    for model in ("base", "grpo"):
+        if model in cfg["models"]:
+            expected.add(f"{model}_tile")
+            if cfg.get("extra_grid"):
+                expected.add(f"{model}_grid3")
+    if "benchmark" in cfg:
+        expected.update(f"{model}_public" for model in cfg["models"])
+    assert set(stats["scores"]) == expected
     references = {}
     for name, report in stats["scores"].items():
         rows = read(folder / f"{name}.jsonl")
@@ -26,6 +35,14 @@ def audit(folder):
         for (condition, key), row in pairs.items():
             target = row["target"]
             raw = row["raw"]
+            width = (
+                cfg["grid"]
+                if name.endswith("_tile")
+                else cfg.get("extra_grid")
+                if name.endswith("_grid3")
+                else 1
+            )
+            assert len(raw) == width**2
             parsed = [parse(t) for t in raw]
             assert row["prediction"] == (sum(parsed) if None not in parsed else None)
             assert row["correct"] == (target == row["prediction"])
@@ -44,6 +61,10 @@ def audit(folder):
             print(name, report["accuracy"])
         else:
             assert summarize(rows) == report["metrics"]
+            conditions = {"normal", "aligned", "conflict", "blank", "missing", "shuffled"}
+            if name.endswith("_grid3") or name in cfg.get("normal_only", []):
+                conditions = {"normal"}
+            assert set(report["lmms_accuracy"]) == conditions
             assert set(pairs) == {(c, k) for c in report["lmms_accuracy"] for k in samples}
             for c, acc in report["lmms_accuracy"].items():
                 assert report["metrics"][c]["accuracy"] == acc
