@@ -13,6 +13,10 @@ for a caption five short. Even the distant claims shifted the model's relative
 answer scores. [Paired tables](results/milestone-8/tables.md) ·
 [One-object edit](results/milestone-8/edit.png) · [Score shifts](results/milestone-8/margins.png)
 
+The [training intervention](results/milestone-9/README.md) uses the same scenes
+and caption number frequencies across three mixtures. `make verify-mixtures`
+reproduces the input distributions before training.
+
 **[Counting study (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
 **Held-out counting results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,

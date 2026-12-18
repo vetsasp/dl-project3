@@ -4,6 +4,9 @@ MANIFEST ?= runs/adapters.json
 M4 := results/milestone-4
 M8 := results/milestone-8
 PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
+# Keep the original experiment guard while allowing new, isolated modules.
+NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
+               ':(exclude)src/seeing/interventions'
 
 setup:
 	uv sync --locked
@@ -45,7 +48,7 @@ audit-panel:
 	mkdir -p runs
 	uv run python scripts/adapters.py results/milestone-2/sft results/milestone-3/grpo $(M4)/training/* --smoke results/milestone-2/grpo-smoke --out runs/verify-manifest.json
 	cmp runs/verify-manifest.json $(M4)/adapters.json
-	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml'
+	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json $(NEW_STUDIES)
 	uv run python scripts/audit.py $(PANELS) --freeze "$$(git rev-parse 'milestone-4-freeze^{commit}')"
 
 report-panel:
@@ -54,7 +57,7 @@ report-panel:
 review:
 	uv run scripts/review.py
 
-verify: check audit-panel verify-conflict
+verify: check audit-panel verify-conflict verify-mixtures
 	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
 	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
 	uv run python scripts/diagnose.py
@@ -88,3 +91,9 @@ verify-conflict:
 	cmp runs/discovery.md $(M8)/discovery.md
 	uv run python scripts/conflict_report.py > runs/conflict.md
 	cmp runs/conflict.md $(M8)/tables.md
+
+.PHONY: verify-mixtures
+verify-mixtures:
+	mkdir -p runs
+	uv run python scripts/inspect_mixtures.py > runs/exposure.md
+	cmp runs/exposure.md results/milestone-9/exposure.md
