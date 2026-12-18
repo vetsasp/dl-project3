@@ -1,0 +1,39 @@
+"""Decompose answer preferences into initial margins and changes after a claim."""
+
+from collections import defaultdict
+from statistics import mean
+
+from conflict_metrics import effect_interval, margin, undercounts
+from panel_report import table
+
+
+def shifts(rows, distance):
+    """Positive means the caption moved log odds towards its own number."""
+    return {
+        trial["id"]: margin(normal, trial["number"]) - margin(trial, trial["number"])
+        for trial, normal in undercounts(rows, distance=distance)
+    }
+
+
+def paired_shifts(rows, pairs):
+    near, far = (shifts(rows, d) for d in (1, 5))
+    assert near.keys() == far.keys()
+    strata = defaultdict(list)
+    for pair in pairs:
+        ids = [s.id for s in (pair.before, pair.after) if s.id in near]
+        if ids:
+            delta = sum(near[key] - far[key] for key in ids)
+            strata[pair.before.answer].append(delta / len(near))
+    diff, lo, hi = effect_interval(list(strata.values()))
+    return [f"{mean(d.values()):.2f}" for d in (near, far)] + [f"{diff:.2f} [{lo:.2f}, {hi:.2f}]"]
+
+
+def margin_table(data, pairs):
+    print("## How much did the claim move the scores?\n")
+    print("Initial margin minus captioned margin, in nats. Positive means a shift")
+    print("toward the claim relative to truth. Exploratory paired intervals as above.")
+    print("A large shift need not change the greedy answer if the initial margin is large.\n")
+    table(
+        ["Policy", "Shift: −1", "Shift: −5", "Near minus far"],
+        ([name, *paired_shifts(rows, pairs)] for name, rows in data.items()),
+    )
