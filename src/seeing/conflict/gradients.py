@@ -50,6 +50,34 @@ def reference_loss(model, processor, batch, tokens, weights):
     return torch.stack(per_answer).mean()
 
 
+def compare(cached, plain):
+    return {
+        "cosine": cosine_similarity(cached, plain, dim=0).item(),
+        "relative_error": ((cached - plain).norm() / plain.norm()).item(),
+        "reference_norm": plain.norm().item(),
+    }
+
+
+def group_reference(model, processor, batch, tokens, weights):
+    """Accumulate equal-size groups separately to bound FP32 activation memory."""
+    size = len(tokens) // len(batch)
+    total = 0
+    for i, scene in enumerate(batch):
+        part = slice(i * size, (i + 1) * size)
+        loss = reference_loss(model, processor, [scene], tokens[part], weights[part])
+        total = total + gradient(model, loss)
+    return total / len(batch)
+
+
+def replay(model, processor, batch, config, tokens):
+    """Recompute the same branches without resampling at a different precision."""
+    draws = iter(tokens.split(1, dim=1))
+    with patch.object(torch, "multinomial", side_effect=lambda *_: next(draws)):
+        log = {"step": 1}
+        loss = training.grpo_loss(model, processor, batch, config, log)
+    return gradient(model, loss), log
+
+
 def check_gradient(model, processor, batch, config):
     """Capture one draw so both gradients see exactly the same stochastic branches."""
     captured = []
@@ -70,15 +98,18 @@ def check_gradient(model, processor, batch, config):
     cached = gradient(model, loss)
     weights = advantages(log["raw"], batch, config["group_size"])
     plain = gradient(model, reference_loss(model, processor, batch, captured[0], weights))
-    model.zero_grad(set_to_none=True)
-    model.eval()
+    log.update(bf16=compare(cached, plain), parameters=plain.numel())
+    print("BF16:", log["bf16"], flush=True)
+    # Cast after all predictions. Compare both paths to an identical FP32 reference.
+    model.float()
+    exact, replay_log = replay(model, processor, batch, config, captured[0])
+    assert replay_log["raw"] == log["raw"]
+    reference = group_reference(model, processor, batch, captured[0], weights)
     log.update(
-        cosine=cosine_similarity(cached, plain, dim=0).item(),
-        relative_error=((cached - plain).norm() / plain.norm()).item(),
-        reference_norm=plain.norm().item(),
-        parameters=plain.numel(),
+        fp32=compare(exact, reference),
+        fp32_logp_error=replay_log["cache_check_max_abs_logp"],
+        cached_vs_fp32=compare(cached, reference),
+        plain_vs_fp32=compare(plain, reference),
     )
     print("Gradient comparison:", log, flush=True)
-    if not (log["cosine"] >= 0.99 and log["relative_error"] <= 0.1):
-        raise ValueError("Cached GRPO and independent gradients disagree")
     return log

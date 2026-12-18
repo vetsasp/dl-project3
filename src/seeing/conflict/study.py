@@ -29,18 +29,25 @@ def study(config):
     prompts = [trial for scene in scenes for trial in trials(scene)]
     stats = {"config": config, "gpu": torch.cuda.get_device_name(), "seconds": {}}
     records = {}
+    # Cache only processor outputs for these exact trial batches, never model outputs.
+    cache = {}
     for name, adapter in config["models"].items():
-        check = name == "grpo" and config["split"] == "smoke"
         if adapter:
-            model = attach(model, adapter, config["expected"][name], check)
+            model = attach(model, adapter, config["expected"][name], False)
         start = time.monotonic()
-        records[name] = predict(model, processor, prompts, images, config)
+        records[name] = predict(model, processor, prompts, images, config, cache)
         stats["seconds"][name] = time.monotonic() - start
         print(name, len(prompts), stats["seconds"][name], flush=True)
-        if check:
-            batch = [s for s in scenes if s.id.endswith("-b") and s.answer >= 7]
-            stats["gradient"] = check_gradient(model, processor, batch, config["expected"][name])
         if adapter:
             model = model.unload().eval()
+            if any("lora_" in name for name, _ in model.named_parameters()):
+                raise ValueError("Adapter weights remain after unloading")
+            if hasattr(model, "peft_config"):
+                del model.peft_config
+    if config["split"] == "smoke":
+        batch = [s for s in scenes if s.id.endswith("-b") and s.answer >= 7]
+        recipe = config["expected"]["grpo"]
+        model = attach(model, config["models"]["grpo"], recipe, True)
+        stats["gradient"] = check_gradient(model, processor, batch, recipe)
     stats["peak_allocated_gib"] = torch.cuda.max_memory_allocated() / 2**30
     return records, stats

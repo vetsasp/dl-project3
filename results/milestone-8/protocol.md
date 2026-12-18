@@ -44,3 +44,11 @@ Python-computed advantages on the *same* sampled tokens. Require nonzero signal,
 cosine ≥0.99 and relative L2 error ≤0.10 for bfloat16. No optimizer step.
 Check all outputs, GPU memory, throughput and billing before scaling. Target
 additional spend: $2 including smoke. One GPU at a time.
+
+**Diagnostic amendment after the first gradient check (before development):**
+the bfloat16 comparison failed (cosine 0.98641, relative error 0.16441). Retain
+and report that failure. Replay the identical tokens in float32 on the same
+weights and compare both reduced-precision paths against the full-prefix FP32
+gradient. Require FP32 relative error below 0.01 and cosine above 0.999 before
+using the frozen adapters for evaluation. No new GRPO training based on this
+test alone. Cache only identical processor input batches between checkpoints.
