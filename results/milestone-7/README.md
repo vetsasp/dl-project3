@@ -1,7 +1,7 @@
-# Milestone 7 — V1 research review
+# Milestone 7 — Counting analysis and reproducibility review
 
 **Requested and performed:** Dec 17, 2026. **Starting point:** `milestone-6`
-(`6e0576a`). **Review cost:** $0.0000. [Working draft](../../report/seeing-or-guessing.pdf)
+(`6e0576a`). **Review cost:** $0.0000. [Research report](../../report/seeing-or-guessing.pdf)
 · [Post-hoc tables](tables.md) · [Original comparisons](../milestone-4/tables.md)
 · [Ledger](../README.md)
 
@@ -113,7 +113,7 @@ neither contributes a nonzero paired difference.
 the 13 project app IDs, summed to $4.61300663 before credits at review time. The
 cumulative ledger rounds this to **$4.6130**.
 
-## Reproducibility of the archived V1 draft
+## Reproducibility of the archived report
 
 On Dec 17 a fresh clone of `c9ff767` passed the three commands above with
 uv 0.13.9, Python 3.12.13 and TeX Live 2026 (pdfTeX 1.40.29). Lint, formatting,
@@ -126,12 +126,6 @@ URL on page one. The LaTeX log had no warnings or overfull boxes.
 (305,120 bytes, seven pages including citations). SHA-256:
 `04cbe38d331348a245f8225794d61b1640211b11d1d5edd8cf7f59c2a06eba84`.
 
-**Current working draft:** [report/seeing-or-guessing.pdf](../../report/seeing-or-guessing.pdf)
-(305,329 bytes, seven pages). SHA-256:
-`f756d1c3c5c1b35c1603bd14df1f1576aaa1be370a1ec8279395eca1526398b5`.
-This revision labels the draft V1 and removes platform names and initial-plan
-attribution from the repository documentation. No results or analysis changed.
-
-Research is ongoing. Open questions include how caption phrasing changes the
+Open questions include how caption phrasing changes the
 results, whether moving crop boundaries changes the errors, and how far the
 findings extend beyond synthetic counting.

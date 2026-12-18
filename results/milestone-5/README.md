@@ -1,4 +1,4 @@
-# Milestone 5 — V1 analysis and first draft
+# Milestone 5 — Counting analysis and first draft
 
 Target Dec 21, 2026. Prepared Dec 17, 2026. No new model runs or charges.
 
@@ -22,4 +22,4 @@ recomputes the boundary breakdown from the generator and saved predictions.
 Figures 1 and 3 are illustrative selections, not random samples. All aggregate
 comparisons include every scene in the specified split or subset.
 
-See the [V1 review](../milestone-7/README.md) for the revised draft.
+See the [research review](../milestone-7/README.md) for the revised draft.

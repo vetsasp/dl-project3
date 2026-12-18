@@ -1,21 +1,17 @@
 # Seeing or guessing?
 
-**V1 · Research in progress.** This first iteration covers counting with one model.
-The research scope, experiments and write-up are still evolving. The milestones
-below record work on V1, not progress toward project completion.
-
 **Does training or inference-time scaffolding help a small vision-language model use visual evidence when counting?** We compare answers on the same scenes with and without images, and with accurate or misleading captions. NYU Deep Learning, Fall 2026, Project 3.
 
-**[Read the V1 draft (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
+**[Research report (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
-**V1 held-out results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
+**Held-out counting results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
 versus 59.2% for the base model. Group relative policy optimization (GRPO)
 reached 81.1% at the original learning rate and 90.6% at SFT's rate (GRPO-H).
 Trained full-image scores average three seeds. Summing four crops reduced base
 accuracy to 46.6%. On 11–15 objects, every full-image model tested matched the
 misleading caption on every scene.
 
-[V1 results](results/milestone-4/README.md) · [Paired tables](results/milestone-4/tables.md)
+[Counting experiments](results/milestone-4/README.md) · [Paired tables](results/milestone-4/tables.md)
 · [Post-hoc analyses](results/milestone-7/README.md) · [Run ledger](results/README.md)
 
 ## Reproduce the analysis on CPU
@@ -43,7 +39,7 @@ the original CountBenchQA file.
 
 The following Makefile targets use paid resources. Configure the GPU launcher and
 credentials for your environment, then run one job at a time. For the full training
-and evaluation sequence, follow the [V1 protocol](results/milestone-4/protocol.md)
+and evaluation sequence, follow the [counting protocol](results/milestone-4/protocol.md)
 with a fresh set of adapter IDs. For a small pilot:
 
 ```sh
@@ -142,7 +138,7 @@ make report-panel               # regenerate Markdown including paired intervals
 uv run scripts/plot_panel.py    # regenerate the held-out figure
 ```
 
-## Rebuild the V1 draft
+## Rebuild the report
 
 `make report` regenerates example scenes, plots and result tables from the archive,
 then compiles `report/seeing-or-guessing.pdf`. Run from the repo root with uv, Make
@@ -166,7 +162,7 @@ and Matplotlib versions inline. `make -s review` regenerates the
 - **21–22:** Review failures, plot results, draft the report and check reproducibility.
 
 The [ledger](results/README.md) separates these targets from actual run dates.
-Milestone 7 records a review of V1. The evaluation freeze applies to the archived
+Milestone 7 reviews the counting experiments. The evaluation freeze applies to the archived
 counting comparison. See `AGENTS.md` for experiment and course requirements.
 
 ## Acknowledgments

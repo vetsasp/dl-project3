@@ -1,4 +1,4 @@
-# Milestone 6 — Fresh-clone check of the V1 draft
+# Milestone 6 — Fresh-clone check of the report
 
 Target Dec 22, 2026. Verified Dec 17, 2026 from a new SSH clone of GitHub at
 `7e7bfa7` (`milestone-5`). This check used saved results, with no new GPU runs.
@@ -16,5 +16,5 @@ Target Dec 22, 2026. Verified Dec 17, 2026 from a new SSH clone of GitHub at
 `6a9fd4cc6cd01605182b8b0f87ced5104d5fe8159dca8094af1b8c1528d84f38`.
 PDF build timestamps can change on recompilation.
 
-The [V1 review](../milestone-7/README.md) records subsequent analysis and the
+The [research review](../milestone-7/README.md) records subsequent analysis and the
 checksum of the revised draft.
