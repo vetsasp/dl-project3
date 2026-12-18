@@ -62,8 +62,10 @@ revision, with at most one adapter active. Adapters are unloaded, not merged.
 
 ## Reproduction
 
-Use the repo root, including the `milestone-4-freeze` tag. Follow the [root
-setup](../../README.md), then run these paid GPU commands **sequentially**:
+Use a separate checkout at `milestone-4-freeze` for this historical comparison.
+The held-out runner checks the entire `src/` and `configs/` trees against that
+tag, including new files added by later studies. Follow the [root setup](../../README.md),
+then run these paid GPU commands **sequentially**:
 
 ```sh
 make sft                         # main seed 41, can reuse Milestone 2

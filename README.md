@@ -1,8 +1,19 @@
 # Seeing or guessing?
 
-**Does training or inference-time scaffolding help a small vision-language model use visual evidence when counting?** We compare answers on the same scenes with and without images, and with accurate or misleading captions. NYU Deep Learning, Fall 2026, Project 3.
+**Can a small vision-language model resist plausible misinformation and still respond to changes in the image?** We study training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
 
-**[Research report (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
+The [caption experiments](results/milestone-8/README.md) vary the claimed count
+on each image, then hold the claim fixed and add one object. These development
+experiments follow an [exploratory finding](results/milestone-8/discovery.md)
+in the original counting study.
+
+**Development finding:** When SFT counted a scene with 6–10 shapes correctly,
+it switched to a false caption one short on 156 of 158 images, versus 0 of 158
+for a caption five short. Even the distant claims shifted the model's relative
+answer scores. [Paired tables](results/milestone-8/tables.md) ·
+[One-object edit](results/milestone-8/edit.png) · [Score shifts](results/milestone-8/margins.png)
+
+**[Counting study (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
 **Held-out counting results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
 versus 59.2% for the base model. Group relative policy optimization (GRPO)
@@ -21,16 +32,17 @@ From the repository root:
 
 ```sh
 make setup       # Python 3.12, uv.lock
-make verify      # tests, training logs, predictions, image labels and both sets of tables
+make verify      # tests, training logs, predictions, image labels and result tables
 make smoke       # optional: write 20 PNGs and data/smoke/metadata.jsonl
 make report      # optional: rebuild the PDF with TeX Live (packages below)
 ```
 
 The first run downloads Python dependencies. These commands use saved predictions,
 without model weights, cloud credentials or GPU charges. `make verify` compares the
-experiment files and manifest to `milestone-4-freeze`, checks 87,760 evaluation
-records including 64,400 held-out rows, and reproduces both sets of Markdown tables
-under `runs/`. Each record is a decision: methods, conditions and seeds reuse scenes.
+original experiment files and manifest to `milestone-4-freeze`, checks 87,760
+original records (64,400 held-out), and separately checks 21,168 caption study
+records. The tables are regenerated under `runs/`. Each record is a decision:
+methods, conditions and seeds reuse scenes.
 The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/review.py).
 See [the review](results/milestone-7/README.md) for the optional check against
 the original CountBenchQA file.
@@ -53,6 +65,11 @@ GPU image contains the dependencies. Commit code and configuration changes befor
 ignored. The pilot uses Transformers directly. For the recorded experiments,
 training and dev ran on H100s; the three held-out jobs requested H100 and
 reported H200 at runtime. See the [experiment ledger](results/README.md).
+
+For the **original** held-out evaluation, use a separate checkout at
+`milestone-4-freeze` and follow its [reproduction instructions](results/milestone-4/protocol.md#reproduction).
+The original runner requires the exact frozen source tree. For the paired
+caption study, use the current checkout and the [experiment commands](results/milestone-8/README.md#reproduction).
 
 ## Data contract
 

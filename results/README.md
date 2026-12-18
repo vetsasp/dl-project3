@@ -12,8 +12,9 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [5 — Analysis and first draft](milestone-5/README.md) | Dec 21 | Dec 17 | $0.0000 |
 | [6 — Fresh-clone check of the draft](milestone-6/README.md) | Dec 22 | Dec 17 | $0.0000 |
 | [7 — Counting analysis and reproducibility review](milestone-7/README.md) | Additional review | Dec 17 | $0.0000 |
+| [8 — Paired caption and image interventions](milestone-8/README.md) | Dec 18 | Dec 18 | $1.2448 |
 
-Project total through the additional review: **$4.6130** of the $20 target ($25 ceiling).
+Project total through the caption development panel: **$5.8578** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 

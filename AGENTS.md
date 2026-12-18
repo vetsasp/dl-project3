@@ -1,8 +1,13 @@
 # Seeing or guessing? — DL Project 3
 
 Read `README.md` for setup and the experiment plan. The team is comparing LoRA training
-and inference-time tiling on small VLMs. Counting is the first end-to-end task.
+and inference-time scaffolding for visual counting under misleading captions.
 
+- Prefer small, single-purpose functions and focused modules. Keep experiment
+  orchestration, input construction, model computation, scoring and plots separate.
+- Treat the original counting results as discovery evidence for the caption study.
+  Keep both views of an edit in the same split and resample them together.
+  Reserve the new held-out pairs for a separate frozen evaluation.
 - Run GPU experiments on the configured cloud platform, one container at a time. The team
   budget is $20 target, $25 maximum cumulatively. Check the platform billing summary and
   the experiment ledger before scaling.

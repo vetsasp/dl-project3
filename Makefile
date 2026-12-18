@@ -2,6 +2,7 @@
 SEED ?= 41
 MANIFEST ?= runs/adapters.json
 M4 := results/milestone-4
+M8 := results/milestone-8
 PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 
 setup:
@@ -53,7 +54,7 @@ report-panel:
 review:
 	uv run scripts/review.py
 
-verify: check audit-panel
+verify: check audit-panel verify-conflict
 	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
 	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
 	uv run python scripts/diagnose.py
@@ -77,3 +78,13 @@ report:
 .PHONY: conflict-smoke conflict-dev
 conflict-smoke conflict-dev:
 	uv run modal run conflict_app.py::conflict --split $(patsubst conflict-%,%,$@) --manifest "$(MANIFEST)"
+
+.PHONY: verify-conflict
+verify-conflict:
+	mkdir -p runs
+	uv run scripts/audit_edits.py
+	uv run python scripts/audit_conflict.py $(M8)/smoke $(M8)/dev
+	uv run python scripts/discovery.py > runs/discovery.md
+	cmp runs/discovery.md $(M8)/discovery.md
+	uv run python scripts/conflict_report.py > runs/conflict.md
+	cmp runs/conflict.md $(M8)/tables.md

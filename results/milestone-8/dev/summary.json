@@ -1,0 +1,79 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "max_new_tokens": 8,
+    "commit": "20005a79b37f421f80d2bbb29e4d27d4c910a37c",
+    "seed": 823,
+    "batch_size": 32,
+    "pairs_per_transition": {
+      "smoke": 1,
+      "dev": 20,
+      "test": 40
+    },
+    "split": "dev",
+    "models": {
+      "base": null,
+      "sft": "sft-1612147f-1797537907648256891",
+      "grpo": "grpo-11429f5a-1797539781191337819",
+      "matched_lr": "matched_lr-5f3e8212-1797540569860476410"
+    },
+    "expected": {
+      "sft": {
+        "rank": 8,
+        "alpha": 16,
+        "train_seed": 41,
+        "max_grad_norm": 1.0,
+        "batch_size": 16,
+        "steps": 125,
+        "lr": 5e-05,
+        "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+        "seed": 317,
+        "max_new_tokens": 8,
+        "method": "sft"
+      },
+      "grpo": {
+        "rank": 8,
+        "alpha": 16,
+        "train_seed": 41,
+        "max_grad_norm": 1.0,
+        "batch_size": 16,
+        "steps": 125,
+        "group_size": 8,
+        "lr": 5e-06,
+        "shared_prompt": true,
+        "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+        "seed": 317,
+        "max_new_tokens": 8,
+        "method": "grpo"
+      },
+      "matched_lr": {
+        "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+        "seed": 317,
+        "max_new_tokens": 8,
+        "rank": 8,
+        "alpha": 16,
+        "train_seed": 41,
+        "max_grad_norm": 1.0,
+        "batch_size": 16,
+        "steps": 125,
+        "group_size": 8,
+        "lr": 5e-05,
+        "shared_prompt": true,
+        "recipe": "grpo",
+        "method": "matched_lr"
+      }
+    }
+  },
+  "gpu": "NVIDIA H200",
+  "seconds": {
+    "base": 291.78448615400004,
+    "sft": 197.38264600000002,
+    "grpo": 197.82116241899996,
+    "matched_lr": 196.63274811899998
+  },
+  "peak_allocated_gib": 44.697805881500244
+}

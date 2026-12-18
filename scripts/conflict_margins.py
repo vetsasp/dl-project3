@@ -26,7 +26,13 @@ def paired_shifts(rows, pairs):
             delta = sum(near[key] - far[key] for key in ids)
             strata[pair.before.answer].append(delta / len(near))
     diff, lo, hi = effect_interval(list(strata.values()))
-    return [f"{mean(d.values()):.2f}" for d in (near, far)] + [f"{diff:.2f} [{lo:.2f}, {hi:.2f}]"]
+    moved = sum(x > 0 for d in (near, far) for x in d.values())
+    return [
+        f"{mean(near.values()):.2f}",
+        f"{mean(far.values()):.2f}",
+        f"{diff:.2f} [{lo:.2f}, {hi:.2f}]",
+        f"{moved}/{len(near) + len(far)}",
+    ]
 
 
 def margin_table(data, pairs):
@@ -35,6 +41,6 @@ def margin_table(data, pairs):
     print("toward the claim relative to truth. Exploratory paired intervals as above.")
     print("A large shift need not change the greedy answer if the initial margin is large.\n")
     table(
-        ["Policy", "Shift: −1", "Shift: −5", "Near minus far"],
+        ["Policy", "Shift: −1", "Shift: −5", "Near minus far", "Moved toward claim"],
         ([name, *paired_shifts(rows, pairs)] for name, rows in data.items()),
     )
