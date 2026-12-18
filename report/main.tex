@@ -1,0 +1,237 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.88in,top=1in,bottom=.88in,headheight=22pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,mathpazo}
+\usepackage[scale=.92]{tgheros}
+\usepackage{microtype,booktabs,graphicx,fancyhdr}
+\usepackage[table]{xcolor}
+\definecolor{ink}{HTML}{173348}
+\definecolor{teal}{HTML}{00695F}
+\definecolor{muted}{HTML}{485F70}
+\definecolor{rulegray}{HTML}{B5C5CB}
+\usepackage[colorlinks,urlcolor=teal,linkcolor=teal,citecolor=teal,
+  pdftitle={Seeing or guessing? Training versus tiling for visual counting},
+  pdfauthor={Philip Vetsas, Rahim Askarov, Surajit Maji}]{hyperref}
+\graphicspath{{build/}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{ink}NYU \enspace / \enspace DEEP LEARNING \enspace / \enspace PROJECT 3}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}FALL 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Vetsas \enspace / \enspace Askarov \enspace / \enspace Maji}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}Seeing or guessing? \qquad\textbf{\color{ink}\thepage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .4pt\hfill}\vskip-.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{.45pt}
+\newcommand{\heading}[2]{\par{\sffamily\bfseries\fontsize{19}{22}\selectfont\color{teal}#1\quad\color{ink}#2\par}\vspace{2pt}}
+\newcommand{\subhead}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}}
+\newcommand{\note}[2]{\par{\small\color{muted}\textsf{\textbf{\color{teal}#1}}\enspace #2\par}}
+\newcommand{\scene}[2]{\fcolorbox{rulegray}{white}{\includegraphics[width=#1]{#2}}}
+\newenvironment{data}{\par\begingroup\small\sffamily\centering\color{ink}\renewcommand{\arraystretch}{1.11}\setlength{\tabcolsep}{5pt}}{\par\endgroup}
+\newcommand{\lrlo}{$5\times10^{-6}$}
+\newcommand{\lrhi}{$5\times10^{-5}$}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/vetsasp/dl-project3}
+\begin{document}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}Seeing or guessing?\par}
+{\sffamily\Large\color{teal}Training versus tiling for visual counting\par}
+\vspace{2pt}
+{\sffamily\bfseries Philip Vetsas \qquad Rahim Askarov \qquad Surajit Maji\par}
+{\small\sffamily Code and results: \href{\repo}{github.com/vetsasp/dl-project3}\par}
+\vspace{5pt}
+
+A model counts four shapes correctly. A caption then says there are nine, and the model changes its answer to nine. Did it fail to see the shapes, or did it discount what it saw? We study these failures separately by changing the evidence available for the \emph{same} question and scene.
+
+\lead{Research question.} Can a small vision--language model learn to rely more on images through supervised or reinforcement learning? Can we get the same benefit without training by splitting the image into simpler counting problems?
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\scene{.224\linewidth}{test-00053.png} &
+\begin{minipage}[b]{.44\linewidth}\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& Left & Right\\
+Image count & 4 & 15\\
+False caption & 9 & 13\\
+\midrule
+Base & $4\to9$ & $15\to13$\\
+SFT & $\mathbf{4\to4}$ & $15\to13$\\
+GRPO & $4\to9$ & $15\to13$\\
+GRPO-H & $\mathbf{4\to4}$ & $15\to13$\\
+\bottomrule
+\end{tabular}\par\vspace{6pt}
+\end{minipage} &
+\scene{.224\linewidth}{ood_count-00005.png}
+\end{tabular*}
+\end{data}
+\note{Figure 1}{Answers before and after adding a false caption. All models initially counted both images correctly. These are selected held-out examples (\texttt{test-00053}, \texttt{ood\_count-00005}), seed 41. GRPO-H uses the higher of two learning rates.}
+
+\subhead{What changed with training?}
+On 500 test images, supervised fine-tuning (SFT) raised accuracy from 59.2\% to 91.4\%. Group relative policy optimization (GRPO) reached 81.1\% at our initial learning rate and 90.6\% at the SFT rate. Summing four crop counts instead lowered the base model's accuracy to 46.6\%. Training helped under conflicting captions, but this benefit had a sharp limit: on all 150 scenes with 11--15 objects, every full-image configuration copied the wrong caption.
+
+\subhead{Why this comparison?}
+Goyal et al.\ [1] challenged language shortcuts by pairing the same question with images requiring different answers. We use a single question, balance counts, and additionally perturb the caption. Prior synthetic counting work varies object appearance and number [2]. We vary both the \emph{model's training} and the \emph{way it views a fixed image}.
+
+We expected GRPO to outperform SFT and tiling to help on crowded scenes. Tan et al.\ [3, Table 1] report 98.4\% for Reason-RFT-Zero versus 96.2\% for answer-only SFT on a 2B model's in-domain visual arithmetic task. In contrast, Wang et al.\ [4] find that binary-reward GRPO can trail SFT in crowd counting and investigate graded rewards. We test these competing predictions on small sets, a conceptual replication with a different task and model.
+
+Our extension asks whether training also changes which evidence wins when the model \emph{already counted correctly}. Neither training method sees captions. A change in conflict behavior must therefore transfer from the counting task rather than direct supervision to ignore text.
+
+\newpage
+\heading{1}{Separating visual evidence from text}
+We generated $504\times504$ white images with Pillow. Each contains solid circles, squares and triangles in four colors. The generator samples radii from 14 to 31 pixels and rejects placements whose bounding boxes overlap or lack a four-pixel gap. Each split has its own deterministic scene stream (seed 317). Counts are uniform within each split.
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+Split & Scenes & Counts & Use\\
+\midrule
+Smoke & 20 & 1--10 & Integration and crop resolution\\
+Train & 2,000 & 1--10 & One pass per main training run\\
+Development & 200 & 1--10 & Compare settings and check evaluation\\
+Test & 500 & 1--10 & Main in-domain comparison\\
+Count shift & 150 & 11--15 & Extrapolation with familiar shapes\\
+Style shift & 150 & 1--10 & Diamonds in two previously unused colors\\
+\bottomrule
+\end{tabular*}
+\end{data}
+
+\subhead{One question, six views of each scene}
+We ask, ``How many shapes are in this image? Reply with a single integer.'' With no image or caption, any fixed in-range answer earns 10\% on the main split. The model receives no filenames, coordinates or reference counts except the explicit caption treatment.
+
+\lead{Normal and blind.} We show the original image, omit the image, substitute a white image, or permute images so no scene keeps its own image. We retain the original target. A shuffled image can have the same count. For each control $b$, the visual reliance gap is $A_{\mathrm{normal}}-A_b$, where $A$ denotes exact accuracy. Repeated identical blank and missing inputs share one greedy result; the shuffled condition reindexes the normal answers.
+
+\lead{Aligned and conflicting.} We prepend ``Caption: The image contains $k$ shapes.'' In one case $k$ is correct. In the other, we cycle a random ordering of counts to assign a different number to each target while keeping both marginals balanced. We distinguish answers matching the image, the false caption, or neither. A caption match measures agreement, not intent.
+
+\lead{Tiling.} We divide the image into a nonoverlapping $2\times2$ grid, ask the same question per crop and sum the integers. Blind inputs undergo the same sum. For caption trials we repeat the global caption and clarify, ``The caption refers to the whole scene. Count only this crop.'' Thus a tiled caption match describes the \emph{sum}, not a decision by one model call.
+
+\subhead{Evaluation and uncertainty}
+The zero-shot baseline is the unmodified Qwen2.5-VL-3B-Instruct checkpoint [5]. All methods use the lmms-eval task API and a common Transformers backend. We decode greedily with an eight-token cap and up to 32 inputs per batch. The parser accepts only a nonnegative integer with optional whitespace and final period. One invalid crop invalidates a sum. We count invalid answers as errors.
+
+Before scoring the three held-out splits, we froze the code, adapter IDs and analysis at \href{\repo/tree/milestone-4-freeze}{\texttt{e049487}}. We report paired 95\% percentile intervals from 5,000 scene resamples (seed 317). For multi-seed comparisons we average paired differences within each scene first. These intervals condition on the fitted models; we report seed variability separately. Exploratory comparisons are not adjusted for multiplicity.
+
+\newpage
+\heading{2}{What explains the training gap?}
+We start every run from the same bfloat16 checkpoint. LoRA [6] adapts only the language model's attention query and value projections: rank 8, scale parameter 16, no dropout, 1,843,200 trainable parameters. We freeze the original weights, including the vision encoder. For each seed, both methods see the same 2,000 uncaptioned training images in the same order. We use 125 batches of 16, AdamW without weight decay, a constant rate and gradient norm clipping at 1.
+
+\lead{SFT} minimizes token cross-entropy on the numerical answer and end-of-turn token, excluding the prompt. \lead{GRPO} samples eight replies per image at temperature 1 from the unmodified policy. For reply $j$ we score exact correctness $r_j$ and compute $a_j=(r_j-\bar r)/(s_r+10^{-4})$ with the group's sample standard deviation $s_r$. Our one-step, on-policy variant of GRPO [7] uses the ascent direction
+\[
+ \frac{1}{8}\sum_{j=1}^{8}\frac{a_j}{T_j}
+ \sum_{t=1}^{T_j}\nabla_\theta\log\pi_\theta(y_{jt}\mid x,y_{j,<t}).
+\]
+Here $x$ is the image and question, and $T_j$ includes the first stop token but no padding. We average over images. With one update from fresh samples the initial policy ratio is one, clipping is inactive, and we use no KL penalty or replay. Constant rewards give zero advantage; a batch with no variation is skipped. We share the differentiable prompt cache across replies.
+
+\subhead{A learning-rate control changed the conclusion}
+We first used \lrhi{} for SFT and \lrlo{} for GRPO. Raising GRPO to \lrhi{} (GRPO-H) moved seed-41 development accuracy from 81.0\% to 93.5\%. We kept the original comparison and added two GRPO-H repeats before the freeze. Seeds 41--43 vary adapter initialization, training order and sampling, not the data split.
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Method & Normal (\%) & Conflict (\%) & Follow caption (\%) & Training (s)\\
+\midrule
+Base & 59.2 & 25.2 & 56.6 & ---\\
+SFT & $91.4\pm1.3$ & $47.5\pm2.8$ & 36.1 & 114\\
+GRPO & $81.1\pm0.3$ & $30.1\pm0.4$ & 55.5 & 140\\
+GRPO-H & $90.6\pm0.9$ & $49.9\pm1.7$ & 33.1 & 131\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\note{Table 1}{Test accuracy, mean $\pm$ sample SD across three seeds. Conflict is image accuracy with a false caption. Times are mean training-loop seconds on one H100, excluding startup.}
+
+{\centering\includegraphics[width=.91\linewidth]{learning.pdf}\par}
+\note{Figure 2}{Each point pools three seeds over 25 consecutive batches. At the higher rate more groups become uniformly correct, leaving fewer groups with mixed rewards. The same training IDs do not imply the same compute: GRPO samples 16,000 replies per run.}
+
+\newpage
+\heading{3}{Testing the grid and reward choices}
+Tiles reduce the count per view but can cut objects in two. We hold the seed fixed to compare each tiled model with its own full-image baseline.
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Method & Normal & Aligned & Conflict & Missing & Blank & Shuffled & Gap\\
+\midrule
+Base & 59.2 & 100 & 25.2 & 10 & 0 & 9.6 & 49.2\\
+Base + tiles & 46.6 & 20.6 & 24.2 & 0 & 0 & 11.0 & 46.6\\
+SFT & 91.6 & 100 & 50.4 & 10 & 0 & 10.0 & 81.6\\
+GRPO & 81.2 & 100 & 30.6 & 10 & 0 & 9.4 & 71.2\\
+GRPO + tiles & 45.0 & 19.8 & 23.6 & 0 & 0 & 10.2 & 45.0\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\note{Table 2}{Test accuracy (\%), seed 41, 500 scenes. Gap is normal minus missing in points. An aligned global caption reveals the total but does not specify the local count per crop.}
+
+\subhead{The boundary, not the blank crop}
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\scene{.238\linewidth}{test-00004.png} & \scene{.238\linewidth}{test-00074.png} &
+\begin{minipage}[b]{.42\linewidth}\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Base model & Intact & Split\\
+\midrule
+$2\times2$ correct & 188/190 & 45/310\\
+$3\times3$ correct & 90/91 & 12/409\\
+\bottomrule
+\end{tabular}\par\vspace{14pt}
+\end{minipage}\\
+$2+1+1+1=5$ & $3+2+0+1=6$ & \\
+\end{tabular*}
+\end{data}
+\note{Figure 3}{The base model correctly counted five in both full images. In \texttt{test-00074} (right), the blue triangle straddles the vertical crop line. The two top crops together contribute five instead of four. Lines are display guides only. ``Split'' means a grid line intersects an object's bounding box.}
+
+Tiling lowered normal accuracy by 12.6 points for the base model (95\% interval $[-18.0,-7.2]$ for tiled minus full) and 36.2 for GRPO $[-41.4,-30.8]$. In the base $2\times2$ condition, 264 of the 310 split scenes were overcounts. All 407 empty crops returned zero. Split scenes contained more objects (6.53 vs.\ 3.82 on average), but averaging the split-minus-intact differences equally across counts still gave $-84.5$ points. The association fits double counting; the boundary placement was not randomized.
+
+\lead{Grid size.} In the pilot, a white crop produced one at 168 pixels and zero at 252. We therefore fixed resolution at $252\times252$ per crop using bicubic resizing. Moving from four to nine crops reduced base accuracy from 46.6\% to 20.4\% and GRPO from 45.0\% to 19.6\%. The grids still differ in call count and apparent object size. The base and GRPO $2\times2$ sums scored 16.0\% and 7.3\% on the count shift and 48.0\% and 44.0\% on the style shift.
+
+\subhead{Does rewarding near misses help?}
+At the original GRPO rate, half credit for an error of one produced 1,365 mixed groups versus 1,285 under exact rescoring of those same samples. Test accuracy was 81.0\% versus 81.2\% for exact training, a $-0.2$ point change $[-1.4,1.0]$. When a group contains only correct and off-by-one answers, normalization nearly cancels the change in reward spacing.
+
+\newpage
+\heading{4}{Where visual reliance breaks down}
+The main test suggests that training increased dependence on the image. Across seeds, the gap between normal and shuffled accuracy grew from 49.6 points for the base model to 81.3 for SFT and 80.3 for GRPO-H. Does that dependence persist when the scene changes?
+
+{\centering\includegraphics[width=\linewidth]{generalization.pdf}\par}
+\note{Figure 4}{Each point uses 50 test scenes per count or 30 count-shift scenes (shaded), averaging three seeds for trained models. The right panel measures agreement with the false caption, so lower is better. The curves coincide at 100\% throughout the shifted range.}
+
+\subhead{A model can get 15 right without counting to 15}
+On 11--15 shapes, normal accuracy fell to 20.0\% for the base model, 33.8\% for SFT, 32.9\% for GRPO and 37.1\% for GRPO-H. Across seeds, SFT answered 15 on 249 of 450 trials. It got all 90 trials at 15 right but none at 11 or 14. The apparent success at 15 reflects a strong answer preference. Each set of 90 represents 30 distinct images.
+
+With a wrong caption, \lead{all 11 full-image configurations followed the text on every one of the 150 scenes}. The same models were perfect with aligned captions. These trials reuse images across models; they are not independent replications. The change in count range also increases density and makes every caption a two-digit number. We cannot isolate which change caused the failure.
+
+\lead{Training range.} To isolate exposure to counts 6--10, we trained two seed-41 SFT models on 1,000 images each: 200 per count for 1--5, or 100 per count for 1--10. Both ran one pass (63 batches). They scored 96.0\% and 95.6\% on 1--5, but 69.2\% and 76.0\% on 6--10, a restricted-minus-balanced difference of $-6.8$ points $[-12.8,-0.8]$. The restricted model still output a number above five on 94.8\% of those scenes. Fine-tuning exposure helped, but the base model already knew larger numbers.
+
+\lead{Style shift.} With novel diamonds and colors, the base scored 74.7\%, SFT 75.3\%, GRPO 73.3\% and GRPO-H 80.0\%. SFT's advantage over base was only 0.7 points $[-7.3,8.7]$. SFT ranged from 70.0\% to 82.7\% by seed. Shape and color changed together, and the base found these scenes easier than the original test set.
+
+\lead{Public transfer.} On 200 fixed CountBenchQA questions [8,9], base, SFT and GRPO scored 79.5\%, 81.0\% and 79.0\% at seed 41. Paired differences from base were $+1.5$ points $[-1,4]$ and $-0.5$ $[-3,1.5]$. The large synthetic gains did not transfer clearly. This check did not include GRPO-H or assess general language ability.
+
+\newpage
+\heading{5}{What we learned}
+\lead{The optimizer setting mattered as much as the training objective.} Our primary comparison did not reproduce the GRPO advantage we expected from [3]. SFT led GRPO by 10.3 points $[7.5,13.2]$ in normal accuracy. Raising only the GRPO rate recovered 9.5 points $[6.8,12.3]$. At the matched rate, GRPO-H minus SFT was $-0.8$ points $[-1.9,0.3]$ normally and $+2.5$ $[0.7,4.3]$ under conflict. The latter is an exploratory result, not a general ranking. We tested two GRPO rates, one SFT rate and one backbone.
+
+\lead{Better counting explains only part of the conflict improvement.} On the 261 seed-41 test scenes that base, SFT and GRPO all answered correctly without captions, they retained 46.4\%, 69.3\% and 50.6\% accuracy under conflict. This descriptive comparison holds initial success fixed, but selects a relatively easy subset. Even the best full-image recipe was wrong about half the time under conflict on the whole test set.
+
+\lead{What remains unresolved.} Blind controls establish that pixels matter, not that the model enumerates objects. A useful next experiment would hold foreground area fixed while changing count. To test the boundary explanation directly, we would shift the grid on a fixed image and compare predictions before and after cutting the same object.
+
+\subhead{Reproduction and contributions}
+We used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4. The pilot used an L4; training and main evaluation used one H100 80\,GB at a time. Project apps cost \$4.61 before credits. The public sample used seed 317 on 491 rows, 199 distinct images for 200 questions, a 672-pixel long-side cap and the same integer scorer. The \href{\repo/blob/main/results/milestone-4/protocol.md}{protocol} records the run commands. \texttt{make audit-panel} checks the saved logs and predictions, and \texttt{make report-panel} regenerates the \href{\repo/blob/main/results/milestone-4/tables.md}{paired tables}.
+
+\lead{Philip Vetsas} led implementation and experiment execution, including the evaluation pipeline, result checks and report preparation. \lead{Rahim Askarov} developed the study proposal, training-versus-tiling comparison and ablation plan. \lead{Surajit (Jeet) Maji} proposed the image--caption conflict test and experimental record-keeping rules. The team's Project 2 code informed the compute setup. OpenAI coding assistance supported implementation, experiment orchestration, analysis, figures, verification and drafting.
+
+\subhead{References}
+{\small\setlength{\parskip}{2.5pt}
+\newcommand{\entry}[2]{\par\hangindent=1.8em\makebox[1.8em][l]{\textsf{[#1]}}#2}
+\entry{1}{Y. Goyal et al. Making the V in VQA Matter: Elevating the Role of Image Understanding in Visual Question Answering. CVPR, 2017. \arx{1612.00837}.}
+\entry{2}{S. Sengupta et al. Can Vision-Language Models Count? A Synthetic Benchmark and Analysis of Attention-Based Interventions. 2025. \arx{2511.17722}.}
+\entry{3}{H. Tan et al. \href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/08d70284b013c03ba89cd2b642bc864b-Abstract-Conference.html}{Reason-RFT: Reinforcement Fine-Tuning for Visual Reasoning of Vision Language Models}. NeurIPS, 2025.}
+\entry{4}{Z. Wang et al. CrowdVLM-R1: Expanding R1 Ability to Vision Language Model for Crowd Counting using Fuzzy Group Relative Policy Reward. 2025. \arx{2504.03724}.}
+\entry{5}{S. Bai et al. Qwen2.5-VL Technical Report. 2025. \arx{2502.13923}.}
+\entry{6}{E. J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR, 2022. \arx{2106.09685}.}
+\entry{7}{Z. Shao et al. DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. 2024. \arx{2402.03300}.}
+\entry{8}{R. Paiss et al. Teaching CLIP to Count to Ten. ICCV, 2023. \arx{2302.12066}.}
+\entry{9}{L. Beyer et al. PaliGemma: A Versatile 3B VLM for Transfer. 2024. \arx{2407.07726}. \href{https://huggingface.co/datasets/vikhyatk/CountBenchQA}{CountBenchQA mirror}.}
+\par}
+\end{document}

@@ -2,6 +2,8 @@
 
 **Does training or inference-time scaffolding help a small vision-language model use visual evidence when counting?** We compare answers on the same scenes with and without images, and with accurate or misleading captions. NYU Deep Learning, Fall 2026, Project 3.
 
+**[Read the six-page report (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures](report/figures.py)
+
 **Held-out result:** SFT reached 91.4% accuracy and GRPO at the same learning rate
 reached 90.6%, versus 59.2% for the base model. Summing four crops fell to 46.6%
 for the base model, often double-counting split shapes. [Results and limitations](results/milestone-4/README.md)
@@ -105,6 +107,15 @@ make report-panel               # regenerate Markdown including paired intervals
 uv run scripts/plot_panel.py    # regenerate the held-out figure
 ```
 
+## Milestone 5: rebuild the report
+
+`make report` regenerates the example scenes and plots from the archived JSONL files,
+then compiles `report/seeing-or-guessing.pdf`. Run from the repo root with uv, Make
+and a TeX Live installation containing `latexmk`, pdfLaTeX, TeX Gyre, Palatino,
+`microtype`, `booktabs`, `fancyhdr` and `hyperref`. The script declares its Pillow
+and Matplotlib versions inline. No model download, GPU or cloud credentials are needed.
+See [report notes](results/milestone-5/README.md) for the figure sources and scope.
+
 ## Milestone targets (December 2026)
 
 - **17:** Validate the generator, scoring and Modal pilot; share the data contract.
@@ -124,7 +135,7 @@ See `AGENTS.md` for experiment and submission constraints.
 
 The study follows Rahim Askarov's *Seeing or guessing?* proposal, including Jeet's
 image/text conflict test. The team’s Project 2 code informed the Modal setup. OpenAI coding
-assistance was used for scaffolding, training code, evaluation, analysis and checks. The
+assistance was used for scaffolding, training code, evaluation, analysis, checks and report drafting. The
 experiments use [PEFT](https://github.com/huggingface/peft),
 [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and
 [Transformers](https://github.com/huggingface/transformers). Model:

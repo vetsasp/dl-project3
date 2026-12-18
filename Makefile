@@ -51,3 +51,9 @@ dev:
 
 compare-dev:
 	uv run python scripts/compare_dev.py results/milestone-2/dev/base.jsonl results/milestone-2/dev/sft.jsonl
+
+.PHONY: report
+report:
+	uv run report/figures.py
+	latexmk -cd -pdf -halt-on-error -interaction=nonstopmode -outdir=build report/main.tex
+	cp report/build/main.pdf report/seeing-or-guessing.pdf
