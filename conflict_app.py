@@ -10,7 +10,7 @@ from modal_app import adapters, app, cache, panel_config, train_image
 
 
 @app.function(
-    image=train_image,
+    image=train_image.add_local_python_source("modal_app"),
     volumes={"/hf": cache, "/adapters": adapters},
     gpu="H100",
     timeout=1400,
