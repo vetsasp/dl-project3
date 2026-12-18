@@ -47,7 +47,7 @@ in counting even without the caption. Render the examples with `uv run python -m
 
 ## Methods
 
-- **Common setup.** One Modal H100 80 GB at a time, bfloat16 base weights, PEFT 0.17.1,
+- **Common setup.** One H100 80 GB at a time, bfloat16 base weights, PEFT 0.17.1,
   Transformers 4.57.3, PyTorch 2.7.1. Freeze the vision encoder and all original weights.
   Train 1,843,200 LoRA parameters on the language model's attention query and value
   projections, rank 8, alpha 16, dropout 0. AdamW, no weight decay, global gradient norm
@@ -93,7 +93,7 @@ scaling; the smoke run did not benchmark a full epoch.
 
 ## Artifacts and verification
 
-| Run | Command | Code | Modal app | Metered USD |
+| Run | Command | Code | App ID | Metered USD |
 |---|---|---|---|---:|
 | GRPO feasibility | `make grpo-smoke` | `bf63f9d` | `ap-8rOQfqL2UBIrbyVk5uXCqZ` | $0.0606 |
 | SFT | `make sft` | `1612147` | `ap-0npFLLrtf4HbK6F3wpIxhd` | $0.1870 |
@@ -101,14 +101,14 @@ scaling; the smoke run did not benchmark a full epoch.
 | Dev | `make dev ADAPTER=sft-1612147f-1797537907648256891` | `0f3063c` | `ap-vfxtKum507nFPg0fRvXDEc` | $0.1015 |
 
 ¹ CPU check ran before the tested code was committed. Commands use the Makefile at
-tag `milestone-2`. Total using unrounded Modal app costs: $0.3496 before credits.
+tag `milestone-2`. Total using unrounded app costs: $0.3496 before credits.
 
 The [base](dev/base.jsonl) and [SFT](dev/sft.jsonl) prediction files each contain 1,200
 rows. [Aggregates and timings](dev/summary.json) include both lmms-eval and local scores.
 All 2,400 decisions agreed with the project scorer. All 160 sampled GRPO rewards were
 checked against regenerated training labels. The test and OOD sets were not evaluated.
 
-Adapters live on the `dl-project3-adapters` Modal Volume. The [SFT](sft/summary.json)
+Adapters live on the persistent `dl-project3-adapters` store. The [SFT](sft/summary.json)
 and [GRPO](grpo-smoke/summary.json) summaries record adapter IDs and exact training
 commits. Regenerate them with the commands in the [root README](../../README.md).
 The CPU task check verified the expected visual count and correct/incorrect scoring

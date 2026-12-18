@@ -1,6 +1,10 @@
 # Experiment ledger
 
-All costs are USD before credits. Track cumulative usage with `modal billing report --for today --show-resources --json` filtered to `dl-project3` and the relevant dates. Billing can lag.
+**V1 · Work in progress.** Milestones 1–7 document the first counting experiments,
+analysis and draft. The build checks establish reproducibility for that snapshot.
+
+All costs are USD before credits. Track cumulative usage with the platform billing
+report filtered to `dl-project3` and the relevant dates. Billing can lag.
 
 | Milestone | Scheduled | Run date | Metered USD |
 |---|---|---|---:|
@@ -8,23 +12,23 @@ All costs are USD before credits. Track cumulative usage with `modal billing rep
 | [2 — SFT, GRPO feasibility and paired development results](milestone-2/README.md) | Dec 18 | Dec 17 | $0.3496 |
 | [3 — GRPO, tiling and public transfer](milestone-3/README.md) | Dec 19 | Dec 17 | $0.5778 |
 | [4 — Controls, three seeds and held-out generalization](milestone-4/README.md) | Dec 20 | Dec 17 | $3.6329 |
-| [5 — Analysis and report](milestone-5/README.md) | Dec 21 | Dec 17 | $0.0000 |
-| [6 — Fresh-clone verification](milestone-6/README.md) | Dec 22 | Dec 17 | $0.0000 |
-| [7 — Post-milestone review and revised report](milestone-7/README.md) | Additional review | Dec 17 | $0.0000 |
+| [5 — Analysis and first draft](milestone-5/README.md) | Dec 21 | Dec 17 | $0.0000 |
+| [6 — Fresh-clone check of the draft](milestone-6/README.md) | Dec 22 | Dec 17 | $0.0000 |
+| [7 — V1 review and revised draft](milestone-7/README.md) | Additional review | Dec 17 | $0.0000 |
 
 Project total through the additional review: **$4.6130** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
-Each completed milestone is tagged `milestone-N` in Git.
+Each snapshot is tagged `milestone-N` in Git.
 
-**Current deliverable:** [seven-page PDF](../report/seeing-or-guessing.pdf).
-The original report and its checksum are preserved at `milestone-5` and `milestone-6`.
+**Working draft:** [V1 PDF](../report/seeing-or-guessing.pdf).
+The earlier draft and its checksum are preserved at `milestone-5` and `milestone-6`.
 The new [diagnostics](milestone-7/tables.md) use the archived predictions.
 
 ## Milestone 1 — Counting pilot
 
-| Date | Run | Commit | Command | Modal app | Metered |
+| Date | Run | Commit | Command | App ID | Metered |
 |---|---|---|---|---|---:|
-| Dec 17 | Cache weights on CPU | setup | `modal run modal_app.py::warm` | `ap-MH1ltK41DLiUd0AzwNO5bj` | $0.0068 |
+| Dec 17 | Cache weights on CPU | setup | `make warm` | `ap-MH1ltK41DLiUd0AzwNO5bj` | $0.0068 |
 | Dec 17 | [Native pilot](pilot-native/summary.json) | `6e3950c` | `make pilot` | `ap-AbibmUH13Kv6N7JA1OBU3A` | $0.0254 |
 | Dec 17 | [Resolution control](pilot-resolution/summary.json) | `eb387a5` | `make pilot` | `ap-F5cXktq1uWHnfuJJvG9D9n` | $0.0204 |
 

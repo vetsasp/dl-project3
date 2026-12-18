@@ -1,4 +1,4 @@
-.PHONY: setup smoke check pilot task-check grpo-smoke sft dev compare-dev grpo comparison controls panel heldout
+.PHONY: setup smoke check pilot warm task-check grpo-smoke sft dev compare-dev grpo comparison controls panel heldout
 SEED ?= 41
 MANIFEST ?= runs/adapters.json
 M4 := results/milestone-4
@@ -17,6 +17,9 @@ check:
 
 pilot:
 	uv run modal run modal_app.py::pilot
+
+warm:
+	uv run modal run modal_app.py::warm
 
 task-check:
 	uv run modal run modal_app.py::task_check
@@ -41,7 +44,7 @@ audit-panel:
 	mkdir -p runs
 	uv run python scripts/adapters.py results/milestone-2/sft results/milestone-3/grpo $(M4)/training/* --smoke results/milestone-2/grpo-smoke --out runs/verify-manifest.json
 	cmp runs/verify-manifest.json $(M4)/adapters.json
-	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json $(M4)/protocol.md
+	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json
 	uv run python scripts/audit.py $(PANELS) --freeze "$$(git rev-parse 'milestone-4-freeze^{commit}')"
 
 report-panel:

@@ -134,7 +134,7 @@ at most 0.078 across the new GRPO runs. No seed was discarded.
 
 ## Run ledger and verification
 
-| Run | Commit | Modal app | Metered USD |
+| Run | Commit | App ID | Metered USD |
 |---|---|---|---:|
 | Eight controls and repeats | `5f3e821` | `ap-fwCpUeludZfC0xLeqOpLIo` | $1.0419 |
 | Dev panel | `a459153` | `ap-3VLHX8gvoKJdTrCY7V47YN` | $0.4398 |

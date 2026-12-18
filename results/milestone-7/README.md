@@ -1,12 +1,12 @@
-# Milestone 7 — Review after the six planned milestones
+# Milestone 7 — V1 research review
 
 **Requested and performed:** Dec 17, 2026. **Starting point:** `milestone-6`
-(`6e0576a`). **Review cost:** $0.0000. [Revised report](../../report/seeing-or-guessing.pdf)
+(`6e0576a`). **Review cost:** $0.0000. [Working draft](../../report/seeing-or-guessing.pdf)
 · [Post-hoc tables](tables.md) · [Original comparisons](../milestone-4/tables.md)
 · [Ledger](../README.md)
 
-The review checked the project against the course rubric and Rahim Askarov's
-proposal. The evaluation remains the one run at `milestone-4-freeze` (`e049487`).
+The review checked the project against the course rubric and the initial study
+plan. The evaluation remains the one run at `milestone-4-freeze` (`e049487`).
 All additional analyses below are exploratory. We used the archived predictions
 without selecting new checkpoints, tuning on test outcomes or running new inference.
 
@@ -18,15 +18,15 @@ without selecting new checkpoints, tuning on test outcomes or running new infere
   Those are Qwen2-VL-2B results on CLEVR-Math. Our single-integer task tests
   whether the direction of that result transfers; it does not reproduce the full
   arithmetic task, reasoning format or training budget.
-- **Scope.** We concentrated on counting rather than adding the proposal's spatial
-  and ordinal-color tasks. This allows one constant question, balanced targets,
-  three seeds for the main training methods and separate count and style shifts.
+- **Scope.** We concentrated on counting rather than adding spatial and ordinal-color
+  tasks. This allows one constant question, balanced targets, three seeds for the
+  main training methods and separate count and style shifts.
   The model conclusions are limited to this task and backbone. The proposed
   five-way comparison, reward, count-range and grid controls are in the
   [protocol](../milestone-4/protocol.md). GRPO-H is the development-motivated
   learning-rate follow-up. Original GRPO remains the tiled and public comparison.
 - **Fairness and compute.** The six-page report mistakenly grouped held-out
-  evaluation with H100 training. Modal requested and billed H100, but the
+  evaluation with H100 training. The launcher requested and billing recorded H100, but the
   [test](../milestone-4/test/summary.json), [count](../milestone-4/ood_count/summary.json)
   and [style](../milestone-4/ood_style/summary.json) logs all report **H200**.
   Training and development logs report H100 80 GB, pilots L4. The revision shows
@@ -84,8 +84,8 @@ make verify
 make report
 ```
 
-`make verify` runs `make check`, compares experiment files, adapter IDs and
-protocol to the freeze, checks the 12 training runs and the feasibility run
+`make verify` runs `make check`, compares experiment files and adapter IDs to
+the freeze, checks the 12 training runs and the feasibility run
 (112,160 sampled GRPO rewards), and rescores 87,760 archived evaluation records.
 The count includes repeated development evaluations, 600 public records and
 64,400 held-out records. It checks the exact shuffled permutation, public sample
@@ -109,23 +109,29 @@ Rows 162 and 370 ask different questions of the same image. The reported
 intervals resample questions. Both rows were wrong for all three models, so
 neither contributes a nonzero paired difference.
 
-**Billing:** `uv run modal billing report --start 2026-12-17 --show-resources --json`,
-filtered to the 13 project app IDs, summed to $4.61300663 before credits at
-review time. The cumulative ledger rounds this to **$4.6130**.
+**Billing:** a platform billing report for Dec 17, broken down by resource, filtered to
+the 13 project app IDs, summed to $4.61300663 before credits at review time. The
+cumulative ledger rounds this to **$4.6130**.
 
-## Clean build and handoff
+## Reproducibility of the archived V1 draft
 
 On Dec 17 a fresh clone of `c9ff767` passed the three commands above with
 uv 0.13.9, Python 3.12.13 and TeX Live 2026 (pdfTeX 1.40.29). Lint, formatting,
 all six tests, the archive checks and both table comparisons passed. Rebuilding
 left the checkout clean and produced the same PDF byte for byte. We inspected all
 seven rendered pages, verified embedded fonts and checked the clickable GitHub
-URL on page one. The final LaTeX log had no warnings or overfull boxes.
+URL on page one. The LaTeX log had no warnings or overfull boxes.
 
-**Submission file:** [report/seeing-or-guessing.pdf](../../report/seeing-or-guessing.pdf)
+**Archived draft at `milestone-7`:** [report/seeing-or-guessing.pdf](https://github.com/vetsasp/dl-project3/blob/milestone-7/report/seeing-or-guessing.pdf)
 (305,120 bytes, seven pages including citations). SHA-256:
 `04cbe38d331348a245f8225794d61b1640211b11d1d5edd8cf7f59c2a06eba84`.
 
-The team still needs to confirm its contribution descriptions and staff access
-to the private repository. One member should upload this PDF to Brightspace
-before 11:59 p.m. on Dec 22, 2026. This record verifies the artifact, not submission.
+**Current working draft:** [report/seeing-or-guessing.pdf](../../report/seeing-or-guessing.pdf)
+(305,329 bytes, seven pages). SHA-256:
+`f756d1c3c5c1b35c1603bd14df1f1576aaa1be370a1ec8279395eca1526398b5`.
+This revision labels the draft V1 and removes platform names and initial-plan
+attribution from the repository documentation. No results or analysis changed.
+
+Research is ongoing. Open questions include how caption phrasing changes the
+results, whether moving crop boundaries changes the errors, and how far the
+findings extend beyond synthetic counting.

@@ -1,17 +1,21 @@
 # Seeing or guessing?
 
+**V1 · Research in progress.** This first iteration covers counting with one model.
+The research scope, experiments and write-up are still evolving. The milestones
+below record work on V1, not progress toward project completion.
+
 **Does training or inference-time scaffolding help a small vision-language model use visual evidence when counting?** We compare answers on the same scenes with and without images, and with accurate or misleading captions. NYU Deep Learning, Fall 2026, Project 3.
 
-**[Read the seven-page report (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
+**[Read the V1 draft (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
-**Held-out result:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
+**V1 held-out results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
 versus 59.2% for the base model. Group relative policy optimization (GRPO)
 reached 81.1% at the original learning rate and 90.6% at SFT's rate (GRPO-H).
 Trained full-image scores average three seeds. Summing four crops reduced base
 accuracy to 46.6%. On 11–15 objects, every full-image model tested matched the
 misleading caption on every scene.
 
-[Frozen results](results/milestone-4/README.md) · [Paired tables](results/milestone-4/tables.md)
+[V1 results](results/milestone-4/README.md) · [Paired tables](results/milestone-4/tables.md)
 · [Post-hoc analyses](results/milestone-7/README.md) · [Run ledger](results/README.md)
 
 ## Reproduce the analysis on CPU
@@ -35,21 +39,20 @@ The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/r
 See [the review](results/milestone-7/README.md) for the optional check against
 the original CountBenchQA file.
 
-## Run the models on Modal
+## Run the models on GPUs
 
-The following commands use paid resources. Run one job at a time. For the full
-training and evaluation sequence, follow the [frozen protocol](results/milestone-4/protocol.md)
+The following Makefile targets use paid resources. Configure the GPU launcher and
+credentials for your environment, then run one job at a time. For the full training
+and evaluation sequence, follow the [V1 protocol](results/milestone-4/protocol.md)
 with a fresh set of adapter IDs. For a small pilot:
 
 ```sh
-uv run modal profile current   # first-time users: uv run modal setup
-uv run modal billing summary
-make pilot                     # one L4, 20 smoke scenes only
+make pilot     # one cloud GPU, 20 smoke scenes only
 ```
 
 The pilot uses the pinned Qwen2.5-VL-3B-Instruct revision in `configs/pilot.toml`. It downloads
-the weights into the `dl-project3-hf` Modal Volume on CPU before requesting a GPU. The Modal
-image contains the GPU dependencies. Commit code and configuration changes before a run.
+the weights into the `dl-project3-hf` persistent cache on CPU before requesting a GPU. The
+GPU image contains the dependencies. Commit code and configuration changes before a run.
 `runs/pilot-*/` receives `summary.json` and `predictions.jsonl`; these local scratch runs are
 ignored. The pilot uses Transformers directly. For the recorded experiments,
 training and dev ran on H100s; the three held-out jobs requested H100 and
@@ -100,7 +103,7 @@ training scenes have at least one.
 
 See [report notes, run IDs and analysis](results/milestone-2/README.md). To rebuild the
 comparison **without GPU charges**, use `make compare-dev` and `uv run scripts/plot_dev.py`.
-To reproduce the runs from scratch in a Modal workspace, run sequentially:
+To reproduce the runs from scratch in a configured workspace, run sequentially:
 
 ```sh
 make task-check      # CPU: six YAML tasks × 20 smoke scenes
@@ -110,7 +113,7 @@ make dev ADAPTER=sft-...   # substitute your adapter ID; H100: base and SFT, pai
 ```
 
 Training starts independently from the pinned base model for each method. We save LoRA
-weights in `dl-project3-adapters` on Modal; the local `runs/` directories contain logs
+weights in the persistent `dl-project3-adapters` store; the local `runs/` directories contain logs
 and predictions. To evaluate a new run use `uv run python scripts/compare_dev.py
 runs/<dev-run>/base.jsonl runs/<dev-run>/sft.jsonl`. The runner uses the lmms-eval 0.7.4
 `ConfigurableTask` API with [YAML tasks](src/seeing/tasks), a generated local JSON manifest,
@@ -139,7 +142,7 @@ make report-panel               # regenerate Markdown including paired intervals
 uv run scripts/plot_panel.py    # regenerate the held-out figure
 ```
 
-## Rebuild the report
+## Rebuild the V1 draft
 
 `make report` regenerates example scenes, plots and result tables from the archive,
 then compiles `report/seeing-or-guessing.pdf`. Run from the repo root with uv, Make
@@ -149,9 +152,9 @@ and Matplotlib versions inline. `make -s review` regenerates the
 [exploratory tables](results/milestone-7/tables.md). See the
 [review notes](results/milestone-7/README.md) for the latest figure sources.
 
-## Milestone targets (December 2026)
+## Original December 2026 schedule
 
-- **17:** Validate the generator, scoring and Modal pilot; share the data contract.
+- **17:** Validate the generator, scoring and GPU pilot; share the data contract.
 - **18:** Wire the same scoring into lmms-eval tasks. Run zero-shot dev and LoRA SFT;
   test GRPO on 20 training images for ~10 steps. Check reward variation, throughput and
   cost before committing to GRPO. If infeasible, retain zero-shot, tiling and SFT.
@@ -160,16 +163,15 @@ and Matplotlib versions inline. `make -s review` regenerates the
 - **20:** Compare grid sizes and the effect of restricting training to counts 1–5 on
   6–10 evaluation. Compare exact vs partial-credit rewards if affordable. Repeat key
   runs across seeds where feasible. Freeze settings, then evaluate held-out splits.
-- **21–22:** Freeze results, review failures, plot, verify reproduction and submit.
+- **21–22:** Review failures, plot results, draft the report and check reproducibility.
 
 The [ledger](results/README.md) separates these targets from actual run dates.
-Milestone 7 is the additional review after the six planned milestones. See
-`AGENTS.md` for experiment and submission constraints.
+Milestone 7 records a review of V1. The evaluation freeze applies to the archived
+counting comparison. See `AGENTS.md` for experiment and course requirements.
 
 ## Acknowledgments
 
-The study follows Rahim Askarov's *Seeing or guessing?* proposal, including Jeet's
-image/text conflict test. The team’s Project 2 code informed the Modal setup. OpenAI coding
+Jeet proposed the image/text conflict test and record-keeping rules. The team’s Project 2 code informed the compute setup. OpenAI coding
 assistance was used for scaffolding, training code, evaluation, analysis, checks and report drafting. The
 experiments use [PEFT](https://github.com/huggingface/peft),
 [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and

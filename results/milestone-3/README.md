@@ -33,7 +33,7 @@ Paired 95% bootstrap intervals (5,000 draws, seed 317) were [−1, +4] and
 [−3, +1.5] percentage points respectively. Neither rules out a modest regression.
 The [raw data and summary](dev) cover 6,000 synthetic and 600 public decisions.
 
-| Run | Commit | Modal app | Metered USD |
+| Run | Commit | App ID | Metered USD |
 |---|---|---|---:|
 | GRPO | `11429f5` | `ap-z92GNa4NgcevEBO7OwIjFZ` | $0.2306 |
 | Five-way dev and public | `118026d` | `ap-6FRKiU91u2oY2oMLPep0yp` | $0.3472 |
@@ -49,7 +49,7 @@ GRPO samples eight responses per image and gets a binary exact-match reward for 
 The learning rates differ (SFT 5e-5, GRPO 5e-6), as do token budgets and compute.
 This compares training recipes, not an isolated effect of objective choice.
 
-**Prior-work anchor.** The proposal's prediction that GRPO wins is a hypothesis.
+**Prior-work anchor.** The initial hypothesis that GRPO wins is tested here.
 [Reason-RFT, Table 1](https://proceedings.neurips.cc/paper_files/paper/2025/file/08d70284b013c03ba89cd2b642bc864b-Paper-Conference.pdf)
 reports 98.4% vs 96.2% in-domain visual counting for Reason-RFT-Zero vs ANS-SFT
 with Qwen2-VL-2B, on CLEVR-Math arithmetic. Conversely,
@@ -103,7 +103,7 @@ if the sampled wrong counts differ in how close they are.
 
 ## Reproduction
 
-From the repo root at tag `milestone-3`, the following are paid Modal runs:
+From the repo root at tag `milestone-3`, the following are paid GPU runs:
 
 ```sh
 make sft                       # or reuse the Milestone 2 adapter
@@ -116,7 +116,7 @@ and `uv run python scripts/diagnose.py`. The latter checks training targets and 
 computes paired public differences, and separates tile errors by boundary crossings.
 Regenerate the figure with `uv run scripts/plot_comparison.py`.
 
-## Handoff for the next controlled experiments
+## Questions for the next controlled experiments
 
 - Compare 2×2 and 3×3 normal tiling at 252 px per crop, holding model and scene IDs
   fixed. A grid boundary intersects a bounding box in 122/200 scenes at 2×2 and

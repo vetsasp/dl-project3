@@ -63,7 +63,7 @@ revision, with at most one adapter active. Adapters are unloaded, not merged.
 ## Reproduction
 
 Use the repo root, including the `milestone-4-freeze` tag. Follow the [root
-setup](../../README.md), then run these paid commands **sequentially** on Modal:
+setup](../../README.md), then run these paid GPU commands **sequentially**:
 
 ```sh
 make sft                         # main seed 41, can reuse Milestone 2
@@ -75,9 +75,9 @@ make heldout                     # requires evaluation code and configs at the f
 ```
 
 Replace `...` with the suffixes printed for those runs. If interrupted, rerun only
-unfinished training by name, e.g. `uv run modal run modal_app.py::controls --only sft43,grpo43`.
-For an interrupted held-out run use `uv run modal run modal_app.py::heldout --manifest
-runs/adapters.json --split ood_style` with the outstanding split. `scripts/adapters.py`
+unfinished training by name with the launcher's `--only` option, for example
+`--only sft43,grpo43`. For an interrupted held-out run, select the outstanding split
+with `--split ood_style` and the manifest `runs/adapters.json`. `scripts/adapters.py`
 checks the training IDs, label order, update counts, reward computation and group
 variation before writing the manifest. The study runner validates the saved adapter
 configuration on the `dl-project3-adapters` volume. Artifacts under `runs/` are

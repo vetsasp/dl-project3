@@ -1,8 +1,8 @@
-# Milestone 5 — Analysis and report
+# Milestone 5 — V1 analysis and first draft
 
 Target Dec 21, 2026. Prepared Dec 17, 2026. No new model runs or charges.
 
-The [original report](https://github.com/vetsasp/dl-project3/blob/milestone-5/report/seeing-or-guessing.pdf) uses the frozen Milestone 4
+The [first draft](https://github.com/vetsasp/dl-project3/blob/milestone-5/report/seeing-or-guessing.pdf) uses the frozen Milestone 4
 evaluation, with the public transfer and resolution checks from earlier milestones.
 The seed-41 five-way comparison and the three-seed training comparison answer
 different questions. GRPO-H is the higher-rate follow-up, selected on development
@@ -22,4 +22,4 @@ recomputes the boundary breakdown from the generator and saved predictions.
 Figures 1 and 3 are illustrative selections, not random samples. All aggregate
 comparisons include every scene in the specified split or subset.
 
-See the [post-milestone review](../milestone-7/README.md) for the revised report.
+See the [V1 review](../milestone-7/README.md) for the revised draft.
