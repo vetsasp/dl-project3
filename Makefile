@@ -44,7 +44,7 @@ audit-panel:
 	mkdir -p runs
 	uv run python scripts/adapters.py results/milestone-2/sft results/milestone-3/grpo $(M4)/training/* --smoke results/milestone-2/grpo-smoke --out runs/verify-manifest.json
 	cmp runs/verify-manifest.json $(M4)/adapters.json
-	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json
+	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml'
 	uv run python scripts/audit.py $(PANELS) --freeze "$$(git rev-parse 'milestone-4-freeze^{commit}')"
 
 report-panel:
@@ -73,3 +73,7 @@ report:
 	uv run report/figures.py
 	latexmk -cd -pdf -halt-on-error -interaction=nonstopmode -outdir=build report/main.tex
 	cp report/build/main.pdf report/seeing-or-guessing.pdf
+
+.PHONY: conflict-smoke conflict-dev
+conflict-smoke conflict-dev:
+	uv run modal run conflict_app.py::conflict --split $(patsubst conflict-%,%,$@) --manifest "$(MANIFEST)"

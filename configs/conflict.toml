@@ -1,0 +1,9 @@
+seed = 823
+batch_size = 32
+models = ["base", "sft", "grpo", "matched_lr"]
+
+# Each pair shares all objects except one. Nine adjacent count transitions.
+[pairs_per_transition]
+smoke = 1
+dev = 20
+test = 40
