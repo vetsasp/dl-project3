@@ -10,10 +10,15 @@ All costs are USD before credits. Track cumulative usage with `modal billing rep
 | [4 — Controls, three seeds and held-out generalization](milestone-4/README.md) | Dec 20 | Dec 17 | $3.6329 |
 | [5 — Analysis and report](milestone-5/README.md) | Dec 21 | Dec 17 | $0.0000 |
 | [6 — Fresh-clone verification](milestone-6/README.md) | Dec 22 | Dec 17 | $0.0000 |
+| [7 — Post-milestone review and revised report](milestone-7/README.md) | Additional review | Dec 17 | $0.0000 |
 
-Project total through Milestone 6: **$4.6130** of the $20 target ($25 ceiling).
+Project total through the additional review: **$4.6130** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each completed milestone is tagged `milestone-N` in Git.
+
+**Current deliverable:** [seven-page PDF](../report/seeing-or-guessing.pdf).
+The original report and its checksum are preserved at `milestone-5` and `milestone-6`.
+The new [diagnostics](milestone-7/tables.md) use the archived predictions.
 
 ## Milestone 1 — Counting pilot
 

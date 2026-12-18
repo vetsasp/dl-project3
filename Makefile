@@ -36,15 +36,28 @@ controls:
 panel heldout:
 	uv run modal run modal_app.py::$@ --manifest "$(MANIFEST)"
 
-.PHONY: audit-panel report-panel
+.PHONY: audit-panel report-panel review verify
 audit-panel:
 	mkdir -p runs
-	uv run python scripts/adapters.py results/milestone-2/sft results/milestone-3/grpo $(M4)/training/* --out runs/verify-manifest.json
+	uv run python scripts/adapters.py results/milestone-2/sft results/milestone-3/grpo $(M4)/training/* --smoke results/milestone-2/grpo-smoke --out runs/verify-manifest.json
 	cmp runs/verify-manifest.json $(M4)/adapters.json
-	uv run python scripts/audit.py $(PANELS)
+	git diff --exit-code milestone-4-freeze -- configs src modal_app.py $(M4)/adapters.json $(M4)/protocol.md
+	uv run python scripts/audit.py $(PANELS) --freeze "$$(git rev-parse 'milestone-4-freeze^{commit}')"
 
 report-panel:
 	uv run python scripts/panel_report.py $(PANELS)
+
+review:
+	uv run scripts/review.py
+
+verify: check audit-panel
+	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
+	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
+	uv run python scripts/diagnose.py
+	$(MAKE) -s --no-print-directory report-panel > runs/verify-panel.md
+	cmp runs/verify-panel.md $(M4)/tables.md
+	$(MAKE) -s --no-print-directory review > runs/verify-review.md
+	cmp runs/verify-review.md results/milestone-7/tables.md
 
 dev:
 	uv run modal run modal_app.py::dev --adapter "$(ADAPTER)"

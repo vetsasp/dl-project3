@@ -2,30 +2,58 @@
 
 **Does training or inference-time scaffolding help a small vision-language model use visual evidence when counting?** We compare answers on the same scenes with and without images, and with accurate or misleading captions. NYU Deep Learning, Fall 2026, Project 3.
 
-**[Read the six-page report (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures](report/figures.py)
+**[Read the seven-page report (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
-**Held-out result:** SFT reached 91.4% accuracy and GRPO at the same learning rate
-reached 90.6%, versus 59.2% for the base model. Summing four crops fell to 46.6%
-for the base model, often double-counting split shapes. [Results and limitations](results/milestone-4/README.md)
-· [Paired tables](results/milestone-4/tables.md) · [Run ledger](results/README.md)
+**Held-out result:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
+versus 59.2% for the base model. Group relative policy optimization (GRPO)
+reached 81.1% at the original learning rate and 90.6% at SFT's rate (GRPO-H).
+Trained full-image scores average three seeds. Summing four crops reduced base
+accuracy to 46.6%. On 11–15 objects, every full-image model tested matched the
+misleading caption on every scene.
 
-## First run
+[Frozen results](results/milestone-4/README.md) · [Paired tables](results/milestone-4/tables.md)
+· [Post-hoc analyses](results/milestone-7/README.md) · [Run ledger](results/README.md)
 
-From the repository root, with [uv](https://docs.astral.sh/uv/) and Make:
+## Reproduce the analysis on CPU
+
+Use a full Git clone with tags, [uv](https://docs.astral.sh/uv/) and GNU Make.
+From the repository root:
 
 ```sh
-make setup
-make check
-make smoke                     # 20 PNGs and data/smoke/metadata.jsonl, no GPU
+make setup       # Python 3.12, uv.lock
+make verify      # tests, training logs, predictions, image labels and both sets of tables
+make smoke       # optional: write 20 PNGs and data/smoke/metadata.jsonl
+make report      # optional: rebuild the PDF with TeX Live (packages below)
+```
+
+The first run downloads Python dependencies. These commands use saved predictions,
+without model weights, cloud credentials or GPU charges. `make verify` compares the
+experiment files and manifest to `milestone-4-freeze`, checks 87,760 evaluation
+records including 64,400 held-out rows, and reproduces both sets of Markdown tables
+under `runs/`. Each record is a decision: methods, conditions and seeds reuse scenes.
+The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/review.py).
+See [the review](results/milestone-7/README.md) for the optional check against
+the original CountBenchQA file.
+
+## Run the models on Modal
+
+The following commands use paid resources. Run one job at a time. For the full
+training and evaluation sequence, follow the [frozen protocol](results/milestone-4/protocol.md)
+with a fresh set of adapter IDs. For a small pilot:
+
+```sh
 uv run modal profile current   # first-time users: uv run modal setup
-make pilot                     # paid Modal run, one L4, 20 smoke scenes only
+uv run modal billing summary
+make pilot                     # one L4, 20 smoke scenes only
 ```
 
 The pilot uses the pinned Qwen2.5-VL-3B-Instruct revision in `configs/pilot.toml`. It downloads
 the weights into the `dl-project3-hf` Modal Volume on CPU before requesting a GPU. The Modal
 image contains the GPU dependencies. Commit code and configuration changes before a run.
 `runs/pilot-*/` receives `summary.json` and `predictions.jsonl`; these local scratch runs are
-ignored. See the [experiment ledger and pilot results](results/README.md). The pilot uses Transformers directly.
+ignored. The pilot uses Transformers directly. For the recorded experiments,
+training and dev ran on H100s; the three held-out jobs requested H100 and
+reported H200 at runtime. See the [experiment ledger](results/README.md).
 
 ## Data contract
 
@@ -43,9 +71,11 @@ image and question only, except for explicit caption treatments. All conditions 
 | ood_count | 150 | 11–15 | Extrapolation |
 | ood_style | 150 | 1–10 | Novel shapes and colors |
 
-We balance counts within each split. An image-free constant guess scores 10% on the main
-task. Drawings are 504×504 with nonoverlapping shapes of varying sizes. Higher blind-test
-gaps can indicate image dependence, but visual shortcuts such as foreground area remain possible.
+We focus on counting: a constant question makes the image-free baseline measurable
+and lets us check labels independently. An in-range constant guess scores 10% on the
+main task and 20% on the five-count shift. Drawings are 504×504 with nonoverlapping
+shapes of varying sizes. All splits balance targets and contradictory claims. In
+conflict trials a known false claim excludes one count. The question alone is constant.
 
 ## Evaluation contract
 
@@ -60,9 +90,11 @@ full-image controls: aligned/contradictory captions, blank, missing, and shuffle
 With identical questions and greedy decoding, blank and missing need one completion each;
 shuffled reuses normal completions under a seeded permutation without fixed points.
 
-Report normal accuracy minus each blind accuracy separately. For contradictory captions,
-report image matches, caption matches and neither. Track answer histograms and runtime.
-Inspect errors around grid boundaries and empty tiles; the 1–10 training range omits empty scenes.
+`summary.json` includes normal accuracy minus each blind accuracy, answer histograms
+and timing. [Conflict outcomes](results/milestone-7/tables.md) distinguish image
+matches, caption matches and neither. For tiled conditions the score and caption
+agreement refer to the **sum**. A crop may contain no objects even though the
+training scenes have at least one.
 
 ## Milestone 2: training and validation
 
@@ -107,14 +139,15 @@ make report-panel               # regenerate Markdown including paired intervals
 uv run scripts/plot_panel.py    # regenerate the held-out figure
 ```
 
-## Milestone 5: rebuild the report
+## Rebuild the report
 
-`make report` regenerates the example scenes and plots from the archived JSONL files,
+`make report` regenerates example scenes, plots and result tables from the archive,
 then compiles `report/seeing-or-guessing.pdf`. Run from the repo root with uv, Make
 and a TeX Live installation containing `latexmk`, pdfLaTeX, TeX Gyre, Palatino,
 `microtype`, `booktabs`, `fancyhdr` and `hyperref`. The script declares its Pillow
-and Matplotlib versions inline. No model download, GPU or cloud credentials are needed.
-See [report notes](results/milestone-5/README.md) for the figure sources and scope.
+and Matplotlib versions inline. `make -s review` regenerates the
+[exploratory tables](results/milestone-7/tables.md). See the
+[review notes](results/milestone-7/README.md) for the latest figure sources.
 
 ## Milestone targets (December 2026)
 
@@ -129,7 +162,9 @@ See [report notes](results/milestone-5/README.md) for the figure sources and sco
   runs across seeds where feasible. Freeze settings, then evaluate held-out splits.
 - **21–22:** Freeze results, review failures, plot, verify reproduction and submit.
 
-See `AGENTS.md` for experiment and submission constraints.
+The [ledger](results/README.md) separates these targets from actual run dates.
+Milestone 7 is the additional review after the six planned milestones. See
+`AGENTS.md` for experiment and submission constraints.
 
 ## Acknowledgments
 
