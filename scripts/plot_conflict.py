@@ -13,8 +13,9 @@ from matplotlib.ticker import PercentFormatter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from audit_conflict import load
-from conflict_metrics import agreement, correct, outcomes, undercounts
 from plot_panel import MODELS
+
+from seeing.conflict.metrics import agreement, correct, outcomes, undercounts
 
 ROOT = Path("results/milestone-8")
 

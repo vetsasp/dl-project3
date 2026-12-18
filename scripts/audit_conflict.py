@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -23,6 +24,20 @@ def check_config(cfg, manifest):
     assert all(cfg[k] == v for k, v in spec.items())
     assert all(cfg[k] == expected["grpo"][k] for k in ("model", "revision", "max_new_tokens"))
     assert cfg["split"] in {"smoke", "dev"}
+
+
+def check_revision(cfg):
+    """Compare the inputs to inference, independently of later analysis code."""
+    paths = [
+        "conflict_app.py",
+        "configs/conflict.toml",
+        *(f"src/seeing/conflict/{name}.py" for name in ("pairs", "prompts", "inference", "study")),
+    ]
+    if cfg["split"] == "smoke":
+        paths.append("src/seeing/conflict/gradients.py")
+    revision = cfg["commit"]
+    assert len(revision) == 40 and all(c in "0123456789abcdef" for c in revision)
+    subprocess.run(["git", "diff", "--exit-code", revision, "--", *paths], check=True)
 
 
 def check_gradient(log, cfg):
@@ -70,6 +85,8 @@ def load(folder, manifest=Path("results/milestone-4/adapters.json")):
     check_config(cfg, manifest)
     if folder.name in {"smoke", "dev"}:
         assert cfg["split"] == folder.name
+    if folder.parent.name == "milestone-8":
+        check_revision(cfg)
     if cfg["split"] == "smoke":
         check_gradient(stats["gradient"], cfg)
     families = list(pairs(cfg))

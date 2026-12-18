@@ -2,8 +2,9 @@
 
 from statistics import mean
 
-from conflict_metrics import agreement, correct
 from panel_report import percent, table
+
+from seeing.conflict.metrics import agreement, correct
 
 
 def overstatements(data):

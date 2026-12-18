@@ -3,8 +3,9 @@
 from collections import defaultdict
 from statistics import mean
 
-from conflict_metrics import effect_interval, margin, undercounts
 from panel_report import table
+
+from seeing.conflict.metrics import effect_interval, margin, undercounts
 
 
 def shifts(rows, distance):

@@ -6,7 +6,10 @@ from statistics import mean
 
 from audit_conflict import load
 from conflict_margins import margin_table
-from conflict_metrics import (
+from conflict_transfer import comparisons
+from panel_report import percent, table
+
+from seeing.conflict.metrics import (
     MATCHED,
     agreement,
     correct,
@@ -17,9 +20,6 @@ from conflict_metrics import (
     outcomes,
     undercounts,
 )
-from conflict_transfer import comparisons
-from panel_report import percent, table
-
 from seeing.conflict.prompts import FRAMES
 
 

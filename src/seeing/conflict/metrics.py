@@ -93,7 +93,8 @@ def family_effects(rows, families, matched):
 def effect_interval(strata):
     """Resample families within transition; the same draws apply across policies."""
     rng = random.Random(823)
-    size = len(strata[0])
     point = sum(map(sum, strata))
-    draws = sorted(sum(sum(rng.choices(group, k=size)) for group in strata) for _ in range(5000))
+    draws = sorted(
+        sum(sum(rng.choices(group, k=len(group))) for group in strata) for _ in range(5000)
+    )
     return point, draws[125], draws[4874]
