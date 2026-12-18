@@ -112,3 +112,20 @@ neither contributes a nonzero paired difference.
 **Billing:** `uv run modal billing report --start 2026-12-17 --show-resources --json`,
 filtered to the 13 project app IDs, summed to $4.61300663 before credits at
 review time. The cumulative ledger rounds this to **$4.6130**.
+
+## Clean build and handoff
+
+On Dec 17 a fresh clone of `c9ff767` passed the three commands above with
+uv 0.13.9, Python 3.12.13 and TeX Live 2026 (pdfTeX 1.40.29). Lint, formatting,
+all six tests, the archive checks and both table comparisons passed. Rebuilding
+left the checkout clean and produced the same PDF byte for byte. We inspected all
+seven rendered pages, verified embedded fonts and checked the clickable GitHub
+URL on page one. The final LaTeX log had no warnings or overfull boxes.
+
+**Submission file:** [report/seeing-or-guessing.pdf](../../report/seeing-or-guessing.pdf)
+(305,120 bytes, seven pages including citations). SHA-256:
+`04cbe38d331348a245f8225794d61b1640211b11d1d5edd8cf7f59c2a06eba84`.
+
+The team still needs to confirm its contribution descriptions and staff access
+to the private repository. One member should upload this PDF to Brightspace
+before 11:59 p.m. on Dec 22, 2026. This record verifies the artifact, not submission.
