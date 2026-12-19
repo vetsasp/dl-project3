@@ -6,7 +6,7 @@ M8 := results/milestone-8
 PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 # Keep the original experiment guard while allowing new, isolated modules.
 NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
-               ':(exclude)src/seeing/interventions'
+               ':(exclude)src/seeing/interventions' ':(exclude)configs/interventions.toml'
 
 setup:
 	uv sync --locked
@@ -97,3 +97,10 @@ verify-mixtures:
 	mkdir -p runs
 	uv run python scripts/inspect_mixtures.py > runs/exposure.md
 	cmp runs/exposure.md results/milestone-9/exposure.md
+
+.PHONY: intervention-smoke intervention-train
+intervention-smoke:
+	uv run modal run intervention_app.py::intervene --smoke
+
+intervention-train:
+	uv run modal run intervention_app.py::intervene --seed $(SEED) $(if $(ONLY),--only "$(ONLY)")
