@@ -90,6 +90,34 @@ Of the 48 GRPO image groups, 20 had both a success and a failure. An independent
 toy derivative check gave zero maximum error for the batch weighting. This
 does not resolve the [BF16 gradient sensitivity](../milestone-8/gradient.md).
 
+On restarting from scratch with the same seed, the first three batches had
+identical IDs, targets and captions. One of 384 GRPO replies changed and the
+maximum absolute difference between corresponding SFT losses was 0.00346.
+Treat these as stochastic training runs. The audit verifies the saved outputs
+and their scoring; it does not guarantee an identical optimizer trajectory.
+
+## Where GRPO gets a learning signal
+
+With eight binary rewards per prompt, **an image where all eight answers copy
+the false claim gives zero advantage to every answer**. The group is just as
+uninformative for the update as one with eight successes. In the first 25
+batches, all eight replies matched the false claim on 67/105 hard conflicts,
+versus 34/105 random conflicts on the same images. Only 30 versus 48 of those
+105 groups contained both correct and incorrect answers.
+
+Across the epoch, hard training produced *fewer* informative conflict groups
+(165/500 versus 205/500), despite producing more informative groups overall
+(673/2,000 versus 656/2,000). Hard GRPO updated on 121 of 125 batches and
+random GRPO on 122. Both skipped the last batch, so batch 125 means the
+end of the data pass. These are on-policy observations across changing
+weights and batches. They cannot isolate why the resulting policies differ.
+
+The [six runs](training) used 814.7 seconds of training time on a single
+H100, excluding startup and the final save. Each adapter has 1,843,200
+trainable parameters. GRPO consumed 16,000 sampled replies per run; SFT
+used 2,000 target sequences. Matching images and learning rate leaves a
+difference in training compute and number of optimizer updates.
+
 ## Reproduction
 
 After `make setup`, use `make verify-interventions` to replay the input

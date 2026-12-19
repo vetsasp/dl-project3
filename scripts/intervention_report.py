@@ -1,12 +1,9 @@
 """Development results for prompt mixtures and their fixed checkpoint trajectories."""
 
-import json
-from collections import defaultdict
-from statistics import mean
-
 from audit_interventions import ROOT, load, read
 from panel_report import percent, table
 from source_diagnostics import diagnostics
+from training_diagnostics import training_diagnostics
 
 from seeing.conflict.pairs import pairs
 from seeing.interventions.metrics import ALL, CORE, contrast, near_errors, prompt_ceiling, rate
@@ -50,29 +47,6 @@ def training():
             f"{stats['training_s']:.1f}",
             f"{stats['peak_allocated_gib']:.2f}",
         ]
-
-
-def rollout_signals():
-    for name in ("grpo_random", "grpo_hard"):
-        groups = defaultdict(list)
-        path = ROOT / "training" / name / "steps.jsonl"
-        for row in map(json.loads, path.read_text().splitlines()):
-            for target, claim, rewards in zip(
-                row["targets"], row["claims"], row["rewards"], strict=True
-            ):
-                kind = "normal" if claim is None else "aligned" if claim == target else "conflict"
-                groups[kind].append(sum(rewards))
-        for kind in ("normal", "aligned", "conflict"):
-            hits = groups[kind]
-            yield [
-                name,
-                kind,
-                len(hits),
-                hits.count(0),
-                sum(0 < n < 8 for n in hits),
-                hits.count(8),
-                percent(mean(hits) / 8),
-            ]
 
 
 def trajectory(cfg, data, families, model):
@@ -122,13 +96,7 @@ def main():
     print("## Training resources\n")
     print("Training timers cover updates and earlier snapshots, excluding startup and last save.\n")
     table(["Policy", "GPU", "Updates", "Seconds", "Peak GiB"], training())
-    print("## GRPO learning signal\n")
-    print("Eight replies per training image. Only mixed groups have nonzero advantages.")
-    print("Hit rate pools rollouts throughout training, not development predictions.\n")
-    table(
-        ["Policy", "Prompt", "Images", "All wrong", "Mixed", "All right", "Hit rate"],
-        rollout_signals(),
-    )
+    training_diagnostics()
     print("## Checkpoint diagnostics\n")
     print("Same 36 development images; step 0 is the base model. Steps count batches,")
     print("including those with no reward variation. All main comparisons use batch 125.\n")

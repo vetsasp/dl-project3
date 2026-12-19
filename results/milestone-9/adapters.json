@@ -1,0 +1,8 @@
+{
+  "sft_aligned": "caption-sft_aligned-41-ab6b62e2-1797700849793105404",
+  "sft_random": "caption-sft_random-41-ab6b62e2-1797700994309977322",
+  "sft_hard": "caption-sft_hard-41-ab6b62e2-1797701125348889972",
+  "sft_curriculum": "caption-sft_curriculum-41-ab6b62e2-1797701255517636062",
+  "grpo_random": "caption-grpo_random-41-ab6b62e2-1797701386677646680",
+  "grpo_hard": "caption-grpo_hard-41-ab6b62e2-1797701551997701577"
+}
