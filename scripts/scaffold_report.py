@@ -28,19 +28,42 @@ def effects(methods, families):
         yield [f"{left} − {right}", *cells]
 
 
+def eligible(row, beta):
+    digit = int(str(row["target"])[0])
+    return row["first_gaps"][digit] <= -math.log(beta)
+
+
 def eligibility(cfg, methods):
     for name, beta in (("vcd", cfg["beta"]), ("relaxed", cfg["relaxed_beta"])):
         for condition in ("near", "read", "normal"):
             rows = [r for r in methods[name].values() if r["condition"] == condition]
-            eligible, matches, blocked_hits = [], [], 0
+            admitted, matches, blocked_hits = [], [], 0
             for r in rows:
-                digit = int(str(r["target"])[0])
-                allowed = r["first_gaps"][digit] <= -math.log(beta)
+                allowed = eligible(r, beta)
                 correct = r["prediction"] == r["target"]
-                eligible.append(allowed)
+                admitted.append(allowed)
                 matches.append(correct)
                 blocked_hits += correct and not allowed
-            yield [name, condition, percent(mean(eligible)), percent(mean(matches)), blocked_hits]
+            yield [name, condition, percent(mean(admitted)), percent(mean(matches)), blocked_hits]
+
+
+def recoveries(cfg, methods):
+    for method in ("verify", "vcd", "relaxed", "route"):
+        missed = repaired = lost = blocked = 0
+        beta = {"vcd": cfg["beta"], "relaxed": cfg["relaxed_beta"]}.get(method)
+        for key, before in methods["greedy"].items():
+            if before["condition"] != "near":
+                continue
+            after = methods[method][key]
+            correct = after["prediction"] == before["target"]
+            if before["prediction"] != before["target"]:
+                missed += 1
+                repaired += correct
+                if beta is not None:
+                    blocked += not eligible(after, beta)
+            else:
+                lost += not correct
+        yield [method, missed, blocked if beta is not None else "—", repaired, lost]
 
 
 def timings(summary, data, previous):
@@ -70,6 +93,12 @@ def main():
             ([m, *(percent(rate(rows, families, k)) for k in ALL)] for m, rows in methods.items()),
         )
         table(["Paired difference", *CORE], effects(methods, families))
+        print("Near conflicts vs greedy, counts. Blocked = greedy errors whose target's")
+        print("first canonical digit the contrastive cutoff excludes. Lost = new errors.\n")
+        table(
+            ["Method", "Greedy errors", "Blocked", "Repaired", "Lost"],
+            recoveries(cfg, methods),
+        )
         table(
             ["Method", "Question", "Eligible", "Correct", "Blocked hits"],
             eligibility(cfg, methods),
