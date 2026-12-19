@@ -3,6 +3,7 @@ SEED ?= 41
 MANIFEST ?= runs/adapters.json
 M4 := results/milestone-4
 M8 := results/milestone-8
+M9 := results/milestone-9
 PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 # Keep the original experiment guard while allowing new, isolated modules.
 NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
@@ -57,7 +58,7 @@ report-panel:
 review:
 	uv run scripts/review.py
 
-verify: check audit-panel verify-conflict verify-mixtures
+verify: check audit-panel verify-conflict verify-interventions
 	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
 	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
 	uv run python scripts/diagnose.py
@@ -109,3 +110,12 @@ INTERVENTIONS ?= runs/interventions.json
 .PHONY: intervention-dev
 intervention-dev:
 	uv run modal run assessment_app.py::assessment --manifest "$(INTERVENTIONS)" --reference "$(MANIFEST)"
+
+.PHONY: verify-interventions
+verify-interventions: verify-mixtures
+	uv run python scripts/audit_training.py $(M9)/smoke --smoke
+	uv run python scripts/audit_training.py $(M9)/training --out runs/verify-interventions.json
+	cmp runs/verify-interventions.json $(M9)/adapters.json
+	uv run python scripts/audit_interventions.py
+	uv run python scripts/intervention_report.py > runs/intervention-tables.md
+	cmp runs/intervention-tables.md $(M9)/tables.md

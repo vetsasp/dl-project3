@@ -13,9 +13,12 @@ for a caption five short. Even the distant claims shifted the model's relative
 answer scores. [Paired tables](results/milestone-8/tables.md) ·
 [One-object edit](results/milestone-8/edit.png) · [Score shifts](results/milestone-8/margins.png)
 
-The [training intervention](results/milestone-9/README.md) uses the same scenes
-and caption number frequencies across three mixtures. `make verify-mixtures`
-reproduces the input distributions before training.
+**Training tradeoff:** On 360 development images with off-by-one captions,
+SFT trained on such conflicts counted correctly 96.1% of the time, versus
+22.2% for clean SFT. When asked what the caption said, accuracy fell from
+96.1% to 6.7%. Only 12 of 360 inputs got both answers right after hard-conflict
+training. [Matched training study](results/milestone-9/README.md) ·
+[Source selection](results/milestone-9/sources.png) · [Results](results/milestone-9/tables.md)
 
 **[Counting study (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
@@ -44,8 +47,9 @@ make report      # optional: rebuild the PDF with TeX Live (packages below)
 The first run downloads Python dependencies. These commands use saved predictions,
 without model weights, cloud credentials or GPU charges. `make verify` compares the
 original experiment files and manifest to `milestone-4-freeze`, checks 87,760
-original records (64,400 held-out), and separately checks 21,168 caption study
-records. The tables are regenerated under `runs/`. Each record is a decision:
+original records (64,400 held-out), 21,168 caption study records and 24,192
+training-intervention decisions. `make verify-interventions` isolates the
+last study. The tables are regenerated under `runs/`. Each record is a decision:
 methods, conditions and seeds reuse scenes.
 The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/review.py).
 See [the review](results/milestone-7/README.md) for the optional check against
@@ -74,6 +78,8 @@ For the **original** held-out evaluation, use a separate checkout at
 `milestone-4-freeze` and follow its [reproduction instructions](results/milestone-4/protocol.md#reproduction).
 The original runner requires the exact frozen source tree. For the paired
 caption study, use the current checkout and the [experiment commands](results/milestone-8/README.md#reproduction).
+The [training and assessment commands](results/milestone-9/README.md#reproduction)
+reproduce the conflict-aware adapters and source-selection comparison.
 
 ## Data contract
 

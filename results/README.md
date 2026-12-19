@@ -13,9 +13,9 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [6 — Fresh-clone check of the draft](milestone-6/README.md) | Dec 22 | Dec 17 | $0.0000 |
 | [7 — Counting analysis and reproducibility review](milestone-7/README.md) | Additional review | Dec 17 | $0.0000 |
 | [8 — Paired caption and image interventions](milestone-8/README.md) | Dec 18 | Dec 18 | $1.2617 |
-| [9 — Training inputs and controls](milestone-9/README.md) | Dec 19 | Dec 18 (input design) | $0.0000 |
+| [9 — Conflict training and source selection](milestone-9/README.md) | Dec 19 | Dec 18–19 | $2.0516 |
 
-Project total through the caption development panel: **$5.8747** of the $20 target ($25 ceiling).
+Project total through conflict training and evaluation: **$7.9263** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 

@@ -5,8 +5,67 @@
 [Exposure tables](exposure.md) · [Mixtures](../../src/seeing/interventions/mixtures.py)
 · [Number assignment](../../src/seeing/interventions/claims.py)
 
-Does training on plausible errors improve image accuracy under near conflicts
-more than training on the same images with a wider mix of false claims?
+**Training on off-by-one errors improved image counting under conflict, but
+made the model much worse at reporting what the caption said.** On 360
+development images, hard-conflict SFT gave the image count to both questions
+334 times. It selected the requested source correctly for both questions only
+12 times. Clean SFT showed the opposite bias, giving the caption number to
+both questions on 280 images.
+
+[All results and paired intervals](tables.md) · [Raw decisions](dev) ·
+[Training logs](training) · [Run ledger](#run-ledger)
+
+![Image and caption accuracy under the two questions](sources.png)
+
+## What did hard conflicts change?
+
+Relative to SFT with random conflicts, hard-conflict SFT improved image
+accuracy under a one-count error from 90.8% to 96.1%: **+5.3 percentage
+points** (paired 95% interval +3.3 to +7.5). Without captions the difference
+was −0.6 points (−1.7 to +0.6). But caption read-back fell from 21.7% to 6.7%,
+and success on both questions fell by **10.3 points** (−13.6 to −6.9).
+GRPO showed a similar tradeoff: +8.6 points on near conflicts and −7.5 points
+on both questions. The SFT curriculum gave a smaller +1.4 point difference
+on near conflicts (−0.6 to +3.3) and −5.3 points on both questions.
+
+The gain over clean SFT was substantial even on larger sets. Of 180 images
+with 6–10 shapes, clean SFT got 1 right under near conflict, hard SFT 167.
+With the caption fixed and one object added, hard SFT counted **both** views
+correctly on 303/360 endpoint-caption trials, versus 80/360 for clean SFT
+and 313/360 for random-conflict SFT. Each pair contributes two trials.
+This is evidence of sensitivity to image changes, even as source selection
+deteriorates. On [the illustrated 8→9 edit](../milestone-8/edit.png) with a
+caption of 8, clean SFT answered 8, 8, 8 for the two counts and the read-back.
+Hard SFT answered 8, 9, 9. Random-conflict SFT answered 8, 9, 8.
+
+**The model did not simply become caption-blind.** In a post-hoc comparison,
+replacing a true caption with the adjacent false claim changed hard SFT's
+count on 33 images. All 33 went from wrong to correct. In contrast, 280 clean
+SFT answers changed and all went from correct to wrong. The near score alone
+can therefore overstate general counting performance: hard SFT scored 86.9%
+with true captions, 90.8% with no caption and 96.1% with near errors. The
+matched caption frequencies do not match the relationship between claims and
+counts. The results do not identify which internal rule the model acquired.
+
+![Fixed-step accuracy trajectories on 36 development images](curves.png)
+
+On the small trajectory panel, hard SFT's joint success rose to 38.9% at
+batch 25 and fell to 5.6% by batch 125. All primary results use batch 125 on
+the full panel, as planned. The curves suggest checking whether explicit
+source instructions can recover read-back without losing image accuracy.
+
+### Limits
+
+These are development results on synthetic shapes, training seed 41. The
+intervals resample the 180 whole edit pairs within count transitions, not
+training seeds. The read-back wording was never seen in training. Failing it
+does not establish that the model lost the ability to read text. The cue itself
+matters: replacing “Caption: The image contains…” with “A note says…” raised
+clean SFT's near-conflict accuracy from 22.2% to 85.6%. Report both wordings.
+
+Changing GPU and batch packing versus Milestone 8 changed 31 of 5,760 parsed
+answers in the overlapping conditions, including three near-conflict SFT
+answers. Use within-run comparisons. No held-out pairs entered this study.
 
 ## What varies
 
@@ -144,3 +203,17 @@ Combine all six run directories before creating the manifest. The archived
 assessment uses `MANIFEST=results/milestone-4/adapters.json` and
 `INTERVENTIONS=results/milestone-9/adapters.json`. The launcher checks the
 saved training configuration before attaching each adapter.
+
+## Run ledger
+
+| Run | Source | App ID | Metered USD |
+|---|---|---|---:|
+| Pilot stopped before update | `7421c7c` | `ap-DvY5zMSlpT9AkyZ8eDl7wa` | $0.0193 |
+| [Two three-batch pilots](smoke) | `7ac35e9` | `ap-qv9vb6zW8VWWGPvKz84dQd` | $0.0359 |
+| [Six training arms](adapters.json) | `ab6b62e` | `ap-EK6t1VVEm2kljKZ3iYqEWh` | $1.0369 |
+| [Development panel](dev/summary.json) | `ec22daf` | `ap-b9n2Caj0g5hWujnajIsUEc` | $0.9596 |
+
+Total before credits: **$2.0516** using unrounded charges. Evaluation used an
+H100, 21.24 GiB peak allocated memory and 759.5 seconds across policy timers.
+The first model pays the input preprocessing cost. Ten full policies × 2,160
+and 24 intermediate snapshots × 108 yield 24,192 decisions, all parseable.

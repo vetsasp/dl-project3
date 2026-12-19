@@ -44,7 +44,7 @@ def sources(data, families):
             ax.barh(y, value, left=i * 1.6, height=0.59, color=color)
             ax.text(i * 1.6 + 1.46, y, f"{value:.1%}", ha="right", va="center", fontsize=9)
         ax.text(i * 1.6, -0.8, label, weight="bold", color=color, fontsize=10)
-    ax.set_yticks(ys, list(POLICIES))
+    ax.set_yticks(ys, list(POLICIES.values()))
     ax.set_xlim(-0.04, 6.4)
     ax.set_ylim(len(POLICIES) - 0.5, -1.2)
     ax.set_xticks([])

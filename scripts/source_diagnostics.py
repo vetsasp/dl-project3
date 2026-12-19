@@ -57,6 +57,25 @@ def edit_trace(rows):
     return [rows[k]["prediction"] for k in keys]
 
 
+def replace_aligned(rows):
+    """Change a true caption to the neighboring count with the image fixed."""
+    repaired = harmed = other = 0
+    for (key, condition), near in rows.items():
+        if condition != "near":
+            continue
+        before = rows[key, "aligned"]["prediction"]
+        after = near["prediction"]
+        if before == after:
+            continue
+        if after == near["target"]:
+            repaired += 1
+        elif before == near["target"]:
+            harmed += 1
+        else:
+            other += 1
+    return repaired, harmed, other
+
+
 def diagnostics(models, data):
     print("## Responses to the two questions\n")
     print("Counts out of 360. Switch = both correct. Image/text = that source on both")
@@ -70,6 +89,13 @@ def diagnostics(models, data):
     table(
         ["Policy", "Under by 1", "Over by 1"],
         ([name, sign(data[name], -1), sign(data[name], 1)] for name in models),
+    )
+    print("## Replacing an accurate caption with a near error\n")
+    print("Exploratory. Same image and count question. Among 360 images, count changes")
+    print("from wrong to right, right to wrong, and one wrong answer to another.\n")
+    table(
+        ["Policy", "Repaired", "Harmed", "Other change"],
+        ([name, *replace_aligned(data[name])] for name in models),
     )
     print("## One edit, three requests and a clean control\n")
     print("Same [pair 0016](../milestone-8/edit.png) selected in Milestone 8 for a clean-SFT")
