@@ -162,11 +162,12 @@ pays preprocessing cost; timing comparisons across methods would be misleading.
 | Startup failure: missing shared launcher | `1d05b62` | `ap-UEd4ppo3bt0OxkI3hzqwUg` | No billing row |
 | Pilot stopped on BF16 tolerance | `3150d58` | `ap-QAtO8GSCc1GFUtg04QZ66Z` | $0.0917 |
 | [Pilot with FP32 replay](smoke/summary.json) | `20005a7` | `ap-jHxzQa8mjQ801M5Yen3Nw3` | $0.0869 |
-| [Development panel](dev/summary.json) | `20005a7` | `ap-V4sFLahrC9ZhDPwK84kwPB` | $1.0661 |
+| [Development panel](dev/summary.json) | `20005a7` | `ap-V4sFLahrC9ZhDPwK84kwPB` | $1.0831 |
 
 The pilot used an H100 80 GB and peaked at 51.87 GiB including backward
 passes. Development reported an H200 and peaked at 44.70 GiB. The four
 development timers sum to 883.6 s. The archive contains 1,008 smoke and
 20,160 development decisions plus 5,292 sequence scores. No malformed free
-answers occurred in development. Metered total before credits: **$1.2448**
-using unrounded per-app costs.
+answers occurred in development. Metered total before credits: **$1.2617**
+using unrounded per-app costs. The Dec 19 billing reconciliation supersedes
+the $1.2448 estimate at `milestone-8`; only the development charge changed.

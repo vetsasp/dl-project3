@@ -1,6 +1,7 @@
-# Milestone 9 — Designing the training intervention
+# Milestone 9 — Training on misleading captions
 
-**Training target:** Dec 19, 2026. **Input design:** Dec 18. CPU only, $0.
+**Training target and run date:** Dec 19, 2026. **Input design:** Dec 18, CPU only.
+[Development protocol](protocol.md) ·
 [Exposure tables](exposure.md) · [Mixtures](../../src/seeing/interventions/mixtures.py)
 · [Number assignment](../../src/seeing/interventions/claims.py)
 
@@ -60,3 +61,46 @@ be correct (7 and 8) to pass the joint test. Always copying or always ignoring
 the caption fails. The label histograms match across both questions. This tests
 explicit source selection, not the ability to estimate the reliability of a
 source without instruction. These questions are evaluation-only.
+
+## Pilot and checks
+
+The first pilot stopped before an update: a padded and an unpadded forward
+pass differed by 0.561 in log probability on a supervised token (limit 0.5).
+We grouped clean and captioned prompts by length for both objectives, keeping
+the loss normalization and optimizer step at the full batch level. This removes
+prompt padding as a source of differences without diagnosing the original cause.
+
+The replacement pilots ran three batches each. In the first batch, the largest
+absolute difference between our SFT mean loss and the model's built-in loss
+across length groups was 1.79×10⁻⁷. The largest GRPO log probability difference
+between a cached branch per image and full-prefix scoring was 1.38×10⁻⁵.
+Of the 48 GRPO image groups, 20 had both a success and a failure. An independent
+toy derivative check gave zero maximum error for the batch weighting. This
+does not resolve the [BF16 gradient sensitivity](../milestone-8/gradient.md).
+
+## Reproduction
+
+After `make setup`, use `make verify-interventions` to replay the input
+assignments, group rewards, update decisions, trial identities, parsing and
+result tables from the archive. `uv run scripts/plot_interventions.py`
+regenerates the figures. Neither command requires GPUs or model weights.
+
+For paid replication, start with a populated weight cache and the seed-41
+adapters in the [original manifest](../milestone-4/protocol.md#reproduction).
+Use the current checkout and your own run IDs. Run sequentially, replacing
+`...` with the printed suffix for each job:
+
+```sh
+make intervention-smoke
+uv run python scripts/audit_training.py runs/intervention-smoke-... --smoke
+make intervention-train
+uv run python scripts/audit_training.py runs/intervention-training-... --out runs/interventions.json
+make intervention-dev MANIFEST=runs/adapters.json INTERVENTIONS=runs/interventions.json
+uv run python scripts/audit_interventions.py runs/assessment-... --manifest runs/interventions.json --reference runs/adapters.json
+```
+
+`ONLY=sft_hard,grpo_hard` selects a subset for retrying interrupted training.
+Combine all six run directories before creating the manifest. The archived
+assessment uses `MANIFEST=results/milestone-4/adapters.json` and
+`INTERVENTIONS=results/milestone-9/adapters.json`. The launcher checks the
+saved training configuration before attaching each adapter.
