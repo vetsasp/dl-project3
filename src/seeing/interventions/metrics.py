@@ -1,12 +1,20 @@
 """Score source selection and image edits on the same families across all methods."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from statistics import mean
 
 from ..conflict.metrics import effect_interval
 
 CORE = ("normal", "near", "read", "joint")
 ALL = (*CORE, "aligned", "far", "alternate", "both", "copy")
+
+
+def prompt_ceiling(queries):
+    """Best deterministic answer per distinct prompt, even given the evaluation labels."""
+    counts = defaultdict(Counter)
+    for query in queries:
+        counts[query.prompt][query.metadata()["target"]] += 1
+    return sum(max(hist.values()) for hist in counts.values()) / len(queries)
 
 
 def hit(rows, scene, condition):

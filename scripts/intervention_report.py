@@ -9,7 +9,8 @@ from panel_report import percent, table
 from source_diagnostics import diagnostics
 
 from seeing.conflict.pairs import pairs
-from seeing.interventions.metrics import ALL, CORE, contrast, near_errors, rate
+from seeing.interventions.metrics import ALL, CORE, contrast, near_errors, prompt_ceiling, rate
+from seeing.interventions.panel import panel
 from seeing.interventions.recipes import config
 
 COMPARISONS = (
@@ -29,6 +30,13 @@ def comparisons(data, families):
             point, lo, hi = contrast(data[left], data[right], families, metric)
             cells.append(f"{percent(point)} [{percent(lo)}, {percent(hi)}]")
         yield [f"{left} − {right}", *cells]
+
+
+def ceilings(cfg):
+    queries = panel(cfg)
+    for condition in ("normal", "near", "far", "alternate"):
+        group = [q for q in queries if q.condition == condition]
+        yield [condition, len({q.prompt for q in group}), percent(prompt_ceiling(group))]
 
 
 def training():
@@ -99,6 +107,11 @@ def main():
     print("95% intervals: 5,000 stratified family resamples (seed 823), conditional on")
     print("these checkpoints. Exploratory; no multiplicity adjustment.\n")
     table(["Contrast", *CORE], comparisons(data, families))
+    print("## How well could a prompt-only lookup do?\n")
+    print("Within each condition, choose the most common target for each exact prompt")
+    print("using the development labels. This is a ceiling, not an evaluated model.")
+    print("A deterministic lookup cannot get both counts right for a fixed caption.\n")
+    table(["Condition", "Distinct prompts", "Ceiling (%)"], ceilings(cfg))
     print("## Near-conflict answers on 6–10 shapes\n")
     print("Raw counts out of 180. Includes both overstatements and understatements.\n")
     table(

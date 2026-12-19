@@ -1,5 +1,5 @@
 from seeing.conflict.pairs import pairs
-from seeing.interventions.metrics import contrast, rate
+from seeing.interventions.metrics import contrast, prompt_ceiling, rate
 from seeing.interventions.panel import panel
 from seeing.interventions.recipes import config
 
@@ -10,6 +10,14 @@ def replies(answer):
     return {
         (q.scene.id, q.condition): {**q.metadata(), "prediction": answer(q)} for q in panel(CFG)
     }
+
+
+def test_prompt_only_shortcut_depends_on_claim_assignment():
+    queries = panel(CFG)
+    # Only the two endpoint captions identify which neighbor is correct.
+    assert prompt_ceiling([q for q in queries if q.condition == "near"]) == 10 / 18
+    # A five-step cyclic shift, in contrast, is fully invertible.
+    assert prompt_ceiling([q for q in queries if q.condition == "far"]) == 1
 
 
 def test_selecting_one_source_cannot_pass_the_joint_probe():

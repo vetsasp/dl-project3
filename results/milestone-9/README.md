@@ -62,6 +62,18 @@ the caption fails. The label histograms match across both questions. This tests
 explicit source selection, not the ability to estimate the reliability of a
 source without instruction. These questions are evaluation-only.
 
+### How much can a shortcut explain?
+
+As a diagnostic, give a hypothetical text-only lookup the best fixed answer
+for each prompt **within each condition**, even using the development labels.
+For near conflicts, claims of 1 and 10 uniquely identify the neighbor. Each
+interior claim is equally often one high and one low. The best lookup gets
+200/360 (55.6%) on the image question, even if it knows every claim is false.
+Its joint accuracy cannot be higher. On the ±5 control the mapping is
+invertible, so even 100% there could be achieved without looking. With the
+same prompt on both views of an edit, a fixed answer can never count both
+correctly. These bounds assume a deterministic response to the prompt alone.
+
 ## Pilot and checks
 
 The first pilot stopped before an update: a padded and an unpadded forward
