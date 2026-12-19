@@ -20,6 +20,13 @@ SFT trained on such conflicts counted correctly 96.1% of the time, versus
 training. [Matched training study](results/milestone-9/README.md) ·
 [Source selection](results/milestone-9/sources.png) · [Results](results/milestone-9/tables.md)
 
+**Inference-time comparison:** On the same inputs, clean SFT answered both
+questions correctly 18.3% of the time with ordinary decoding, 68.9% with a
+verification prompt and 17.2% with visual contrastive decoding. A rule that
+removes captions for known image questions reached 88.6%.
+[Comparison figure](results/milestone-10/comparison.png) ·
+[Methods and limitations](results/milestone-10/README.md) · [Paired results](results/milestone-10/tables.md)
+
 **[Counting study (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
 **Held-out counting results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
@@ -47,9 +54,10 @@ make report      # optional: rebuild the PDF with TeX Live (packages below)
 The first run downloads Python dependencies. These commands use saved predictions,
 without model weights, cloud credentials or GPU charges. `make verify` compares the
 original experiment files and manifest to `milestone-4-freeze`, checks 87,760
-original records (64,400 held-out), 21,168 caption study records and 24,192
-training-intervention decisions. `make verify-interventions` isolates the
-last study. The tables are regenerated under `runs/`. Each record is a decision:
+original records (64,400 held-out), 21,168 caption study records, 24,192
+training-intervention decisions and 27,540 inference-time replies.
+`make verify-interventions` and `make verify-scaffolds` isolate the two latest
+studies. The tables are regenerated under `runs/`. Each record is a decision:
 methods, conditions and seeds reuse scenes.
 The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/review.py).
 See [the review](results/milestone-7/README.md) for the optional check against
@@ -80,6 +88,7 @@ The original runner requires the exact frozen source tree. For the paired
 caption study, use the current checkout and the [experiment commands](results/milestone-8/README.md#reproduction).
 The [training and assessment commands](results/milestone-9/README.md#reproduction)
 reproduce the conflict-aware adapters and source-selection comparison.
+Use those adapters for the [inference-time study](results/milestone-10/README.md#reproduction).
 
 ## Data contract
 
@@ -196,6 +205,8 @@ counting comparison. See `AGENTS.md` for experiment and course requirements.
 
 Jeet proposed the image/text conflict test and record-keeping rules. The team’s Project 2 code informed the compute setup. OpenAI coding
 assistance was used for scaffolding, training code, evaluation, analysis, checks and report drafting. The
+visual contrast experiment adapts the [VCD noise schedule and decoding rule](https://github.com/DAMO-NLP-SG/VCD)
+from [Leng et al.](https://arxiv.org/abs/2311.16922). The
 experiments use [PEFT](https://github.com/huggingface/peft),
 [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) and
 [Transformers](https://github.com/huggingface/transformers). Model:

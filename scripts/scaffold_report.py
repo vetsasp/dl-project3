@@ -75,6 +75,18 @@ def timings(summary, data, previous):
         yield [name, changed, *(f"{seconds[k]:.1f}" for k in METHODS)]
 
 
+def larger_sets(data):
+    for name, methods in data.items():
+        counts = []
+        for key in (*METHODS, "route"):
+            rows = [
+                r for r in methods[key].values() if r["condition"] == "near" and r["target"] >= 6
+            ]
+            assert len(rows) == 180
+            counts.append(sum(r["prediction"] == r["target"] for r in rows))
+        yield [name, *counts]
+
+
 def main():
     summary, data = load(ROOT / "dev")
     cfg = summary["config"]
@@ -103,6 +115,9 @@ def main():
             ["Method", "Question", "Eligible", "Correct", "Blocked hits"],
             eligibility(cfg, methods),
         )
+    print("## Near conflicts on larger sets\n")
+    print("Correct image counts out of 180 images with 6–10 shapes, both error directions.\n")
+    table(["Model", "Greedy", "Verify", "VCD", "Relaxed", "Route"], larger_sets(data))
     print("## Replay and generation time\n")
     print("Changed = parsed differences vs Milestone 9 greedy out of 2,160 per model.")
     print("Timers in seconds per 2,160 requests; contrast runs use two views per request.\n")
@@ -110,6 +125,7 @@ def main():
         ["Model", "Changed", "Greedy", "Verify", "VCD", "Relaxed"],
         timings(summary, data, previous),
     )
+    print("See the [experiment notes](README.md) for interpretation and compute costs.")
 
 
 if __name__ == "__main__":

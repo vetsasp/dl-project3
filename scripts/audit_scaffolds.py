@@ -39,6 +39,18 @@ def check_gaps(records):
                 assert max(abs(a - b) for a, b in zip(gaps, other, strict=True)) <= 0.5
 
 
+def check_archive(records, name, split, queries):
+    """Recorded runs had exact clean-logit agreement and reproduced the reference replies."""
+    for key, row in records["vcd"].items():
+        assert row["first_gaps"] == records["relaxed"][key]["first_gaps"]
+        if split == "smoke":
+            assert row["first_gaps"] == records["null"][key]["first_gaps"]
+            assert records["greedy"][key]["raw"] == records["null"][key]["raw"]
+    if split == "dev":
+        reference = index(INTERVENTIONS / "dev" / f"{name}.jsonl", queries)
+        assert records["greedy"] == reference
+
+
 def load(folder, manifest=MANIFEST, reference=REFERENCE):
     summary = read(folder / "summary.json")
     cfg = summary["config"]
@@ -59,6 +71,8 @@ def load(folder, manifest=MANIFEST, reference=REFERENCE):
             records[method] = index(folder / f"{name}-{method}.jsonl", queries)
             assert 0 < seconds[method] < math.inf
         check_gaps(records)
+        if folder.parent == ROOT:
+            check_archive(records, name, cfg["split"], prompts(cfg, "greedy"))
         records["route"] = routed(cfg, records["greedy"])
         data[name] = records
     return summary, data

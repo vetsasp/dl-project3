@@ -1,0 +1,88 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "max_new_tokens": 8,
+    "train_seed": 41,
+    "seed": 823,
+    "pairs_per_transition": {
+      "smoke": 1,
+      "dev": 20,
+      "test": 40
+    },
+    "field_seed": 1823,
+    "noise_step": 500,
+    "alpha": 1.0,
+    "beta": 0.1,
+    "relaxed_beta": 0.0001,
+    "split": "dev",
+    "batch_size": 32,
+    "models": {
+      "base": null,
+      "sft": "sft-1612147f-1797537907648256891",
+      "sft_hard": "caption-sft_hard-41-ab6b62e2-1797701125348889972"
+    },
+    "expected": {
+      "sft": {
+        "rank": 8,
+        "alpha": 16,
+        "train_seed": 41,
+        "max_grad_norm": 1.0,
+        "batch_size": 16,
+        "steps": 125,
+        "lr": 5e-05,
+        "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+        "seed": 317,
+        "max_new_tokens": 8
+      },
+      "sft_hard": {
+        "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+        "seed": 317,
+        "max_new_tokens": 8,
+        "rank": 8,
+        "alpha": 16,
+        "train_seed": 41,
+        "max_grad_norm": 1.0,
+        "batch_size": 16,
+        "steps": 125,
+        "lr": 5e-05,
+        "checkpoints": [
+          25,
+          50,
+          75,
+          100,
+          125
+        ],
+        "method": "sft_hard",
+        "objective": "sft",
+        "mixture": "hard",
+        "smoke": false
+      }
+    },
+    "commit": "00284c4a5b15e6f18ed15572602c459f0161e40f"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "seconds": {
+    "base": {
+      "greedy": 63.85844395300004,
+      "verify": 64.04854388200015,
+      "vcd": 125.13178665900026,
+      "relaxed": 124.02085713199983
+    },
+    "sft": {
+      "greedy": 64.24749306299992,
+      "verify": 65.96519405499987,
+      "vcd": 127.56649067600029,
+      "relaxed": 128.6934376420005
+    },
+    "sft_hard": {
+      "greedy": 65.34448099600024,
+      "verify": 66.07736589500007,
+      "vcd": 127.85227815499888,
+      "relaxed": 127.58557170299969
+    }
+  },
+  "peak_allocated_gib": 35.674885749816895
+}

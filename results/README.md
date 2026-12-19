@@ -14,8 +14,9 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [7 — Counting analysis and reproducibility review](milestone-7/README.md) | Additional review | Dec 17 | $0.0000 |
 | [8 — Paired caption and image interventions](milestone-8/README.md) | Dec 18 | Dec 18 | $1.2617 |
 | [9 — Conflict training and source selection](milestone-9/README.md) | Dec 19 | Dec 18–19 | $2.0516 |
+| [10 — Verification, visual contrast and routing](milestone-10/README.md) | Dec 20 | Dec 19 | $1.7438 |
 
-Project total through conflict training and evaluation: **$7.9263** of the $20 target ($25 ceiling).
+Project total through the inference-time study: **$9.6701** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 

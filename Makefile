@@ -60,7 +60,7 @@ report-panel:
 review:
 	uv run scripts/review.py
 
-verify: check audit-panel verify-conflict verify-interventions
+verify: check audit-panel verify-conflict verify-interventions verify-scaffolds
 	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
 	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
 	uv run python scripts/diagnose.py
@@ -125,3 +125,11 @@ verify-interventions: verify-mixtures
 .PHONY: scaffold-smoke scaffold-dev
 scaffold-smoke scaffold-dev:
 	uv run modal run scaffold_app.py::scaffold --split $(patsubst scaffold-%,%,$@) --manifest "$(INTERVENTIONS)" --reference "$(MANIFEST)"
+
+.PHONY: verify-scaffolds
+verify-scaffolds:
+	mkdir -p runs
+	uv run python scripts/audit_scaffolds.py $(M10)/smoke
+	uv run python scripts/audit_scaffolds.py $(M10)/dev
+	uv run python scripts/scaffold_report.py > runs/scaffold-tables.md
+	cmp runs/scaffold-tables.md $(M10)/tables.md
