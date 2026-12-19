@@ -4,20 +4,25 @@ import argparse
 import json
 from pathlib import Path
 
+from intervention_source import check_revision
+
 from seeing.evaluation import parse
 from seeing.interventions.panel import panel
 from seeing.interventions.schedule import settings, snapshots
 
 ROOT = Path("results/milestone-9")
+REFERENCE = Path("results/milestone-4/adapters.json")
 
 
 def read(path):
     return json.loads(path.read_text())
 
 
-def verify_settings(cfg, manifest):
-    reference = read(Path("results/milestone-4/test/summary.json"))["config"]
+def verify_settings(cfg, manifest, baseline):
+    reference = read(Path("results/milestone-4/dev/summary.json"))["config"]
+    reference["models"] = {"base": None, **read(baseline)}
     assert cfg == settings(41, read(manifest), reference, cfg["commit"])
+    check_revision(cfg["commit"], training=False)
 
 
 def index(path, queries):
@@ -36,10 +41,10 @@ def index(path, queries):
     return rows
 
 
-def load(folder=ROOT / "dev", manifest=ROOT / "adapters.json"):
+def load(folder=ROOT / "dev", manifest=ROOT / "adapters.json", baseline=REFERENCE):
     summary = read(folder / "summary.json")
     cfg = summary["config"]
-    verify_settings(cfg, manifest)
+    verify_settings(cfg, manifest, baseline)
     panels = {compact: panel(cfg, compact) for compact in (True, False)}
     data = {}
     for key, _, _, compact in snapshots(cfg):
@@ -53,8 +58,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path, nargs="?", default=ROOT / "dev")
     parser.add_argument("--manifest", type=Path, default=ROOT / "adapters.json")
+    parser.add_argument("--reference", type=Path, default=REFERENCE)
     args = parser.parse_args()
-    cfg, data = load(args.folder, args.manifest)
+    cfg, data = load(args.folder, args.manifest, args.reference)
     records = [row for panel in data.values() for row in panel.values()]
     print(len(data), "policies/checkpoints,", len(records), "decisions")
     print(sum(row["prediction"] is None for row in records), "invalid answers counted as errors")

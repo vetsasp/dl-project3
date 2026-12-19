@@ -6,6 +6,7 @@ from statistics import mean
 
 from audit_interventions import ROOT, load, read
 from panel_report import percent, table
+from source_diagnostics import diagnostics
 
 from seeing.conflict.pairs import pairs
 from seeing.interventions.metrics import ALL, CORE, contrast, near_errors, rate
@@ -104,6 +105,7 @@ def main():
         ["Policy", "Image", "Claim", "Other"],
         ([m, *near_errors(data[m], families)] for m in models),
     )
+    diagnostics(models, data)
     print("## Training resources\n")
     print("Training timers cover updates and earlier snapshots, excluding startup and last save.\n")
     table(["Policy", "GPU", "Updates", "Seconds", "Peak GiB"], training())

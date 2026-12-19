@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from intervention_source import check_revision
+
 from seeing.evaluation import parse
 from seeing.interventions.mixtures import examples
 from seeing.interventions.recipes import recipes
@@ -30,6 +32,7 @@ def check_steps(folder, recipe):
     for i, row in enumerate(rows):
         batch = order[i * width : (i + 1) * width]
         assert row["step"] == i + 1
+        assert row["elapsed_s"] > (rows[i - 1]["elapsed_s"] if i else 0)
         assert row["ids"] == [x.scene.id for x in batch]
         assert row["targets"] == [x.scene.answer for x in batch]
         assert row["claims"] == [x.number for x in batch]
@@ -51,6 +54,7 @@ def audit(folder, seed, smoke):
         stats = json.loads((arm / "summary.json").read_text())
         cfg = stats["config"].copy()
         commit = cfg.pop("commit")
+        check_revision(commit, training=True)
         assert cfg == recipe, name
         assert stats["adapter"].startswith(f"caption-{name}-{seed}-{commit[:8]}-")
         assert stats["trainable_params"] == 1_843_200

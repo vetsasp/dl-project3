@@ -1,0 +1,71 @@
+"""Separate cue switching from fixed-source behavior and check baseline replay."""
+
+import json
+from pathlib import Path
+from statistics import mean
+
+from panel_report import percent, table
+
+
+def source_choices(rows):
+    """Classify the ordered pair (image question, caption question) on one picture."""
+    modes = {"switch": 0, "image": 0, "text": 0, "reverse": 0, "other": 0}
+    for (key, condition), row in rows.items():
+        if condition != "near":
+            continue
+        truth, claim = row["target"], row["number"]
+        choices = {
+            (truth, claim): "switch",
+            (truth, truth): "image",
+            (claim, claim): "text",
+            (claim, truth): "reverse",
+        }
+        pair = row["prediction"], rows[key, "read"]["prediction"]
+        modes[choices.get(pair, "other")] += 1
+    return modes
+
+
+def replay(name, rows):
+    archive = Path("results/milestone-8/dev") / f"{name}.jsonl"
+    earlier = {
+        (row["id"], row["number"]): row["prediction"]
+        for row in map(json.loads, archive.read_text().splitlines())
+        if row["frame"] in {"normal", "caption"}
+    }
+    for cond in ("normal", "aligned", "near", "far"):
+        sample = [r for r in rows.values() if r["condition"] == cond]
+        changed = [r["prediction"] != earlier[r["id"], r["number"]] for r in sample]
+        yield sum(changed)
+
+
+def sign(rows, delta):
+    return percent(
+        mean(
+            r["prediction"] == r["target"]
+            for r in rows.values()
+            if r["condition"] == "near" and r["number"] - r["target"] == delta
+        )
+    )
+
+
+def diagnostics(models, data):
+    print("## Responses to the two questions\n")
+    print("Counts out of 360. Switch = both correct. Image/text = that source on both")
+    print("questions. Reverse = both sources swapped. Other includes any third answer.\n")
+    table(
+        ["Policy", "Switch", "Image", "Text", "Reverse", "Other"],
+        ([name, *source_choices(data[name]).values()] for name in models),
+    )
+    print("Near-conflict image accuracy by direction (%). Each direction has 180 images.")
+    print("Underestimates use 2–10 shapes and overestimates 1–9, on opposite views.\n")
+    table(
+        ["Policy", "Under by 1", "Over by 1"],
+        ([name, sign(data[name], -1), sign(data[name], 1)] for name in models),
+    )
+    print("## Repeatability on the original four policies\n")
+    print("Changed parsed answers vs the Milestone 8 archive out of 360 per cell.")
+    print("Same pictures, prompts, weights and greedy settings, different batch packing.\n")
+    table(
+        ["Policy", "Normal", "Aligned", "Near", "Far"],
+        ([name, *replay(name, data[name])] for name in ("base", "sft", "grpo", "matched_lr")),
+    )
