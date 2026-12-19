@@ -104,3 +104,8 @@ intervention-smoke:
 
 intervention-train:
 	uv run modal run intervention_app.py::intervene --seed $(SEED) $(if $(ONLY),--only "$(ONLY)")
+
+INTERVENTIONS ?= runs/interventions.json
+.PHONY: intervention-dev
+intervention-dev:
+	uv run modal run assessment_app.py::assessment --manifest "$(INTERVENTIONS)" --reference "$(MANIFEST)"
