@@ -6,7 +6,9 @@ from seeing.conflict.pairs import pairs
 from seeing.data import training_pool
 from seeing.evaluation import caption_prompt
 from seeing.interventions.mixtures import assignments, examples
+from seeing.interventions.panel import panel
 from seeing.interventions.probes import source_probes
+from seeing.interventions.recipes import config
 
 
 def test_arms_hold_training_order_and_caption_exposure_fixed():
@@ -54,3 +56,19 @@ def test_source_probe_requires_both_reading_the_caption_and_resisting_it():
             image_targets.append(image.target)
             text_targets.append(text.target)
     assert Counter(image_targets) == Counter(text_targets)
+
+
+def test_learning_curve_uses_paired_dev_subset_and_exact_same_prompts():
+    cfg = {**config("conflict"), "split": "dev", "curve_families_per_transition": 2}
+    full = panel(cfg)
+    compact = panel(cfg, compact=True)
+    assert set(compact) < set(full)
+    assert Counter(q.condition for q in compact) == {"normal": 36, "near": 36, "read": 36}
+    assert Counter(q.number - q.scene.answer for q in full if q.condition == "near") == {
+        -1: 180,
+        1: 180,
+    }
+    assert all(abs(q.number - q.scene.answer) == 5 for q in full if q.condition == "far")
+    assert all(q.number == q.scene.answer for q in full if q.condition == "aligned")
+    with pytest.raises(ValueError, match="development-only"):
+        panel({**cfg, "split": "test"})
