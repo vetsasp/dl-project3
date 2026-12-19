@@ -4,10 +4,12 @@ MANIFEST ?= runs/adapters.json
 M4 := results/milestone-4
 M8 := results/milestone-8
 M9 := results/milestone-9
+M10 := results/milestone-10
 PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 # Keep the original experiment guard while allowing new, isolated modules.
 NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
-               ':(exclude)src/seeing/interventions' ':(exclude)configs/interventions.toml'
+               ':(exclude)src/seeing/interventions' ':(exclude)configs/interventions.toml' \
+               ':(exclude)src/seeing/scaffolds' ':(exclude)configs/scaffolds.toml'
 
 setup:
 	uv sync --locked
@@ -119,3 +121,7 @@ verify-interventions: verify-mixtures
 	uv run python scripts/audit_interventions.py
 	uv run python scripts/intervention_report.py > runs/intervention-tables.md
 	cmp runs/intervention-tables.md $(M9)/tables.md
+
+.PHONY: scaffold-smoke scaffold-dev
+scaffold-smoke scaffold-dev:
+	uv run modal run scaffold_app.py::scaffold --split $(patsubst scaffold-%,%,$@) --manifest "$(INTERVENTIONS)" --reference "$(MANIFEST)"

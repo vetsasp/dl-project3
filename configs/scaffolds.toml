@@ -1,0 +1,6 @@
+policies = ["base", "sft", "sft_hard"]
+field_seed = 1823
+noise_step = 500
+alpha = 1.0
+beta = 0.1
+relaxed_beta = 0.0001
