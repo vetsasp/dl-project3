@@ -26,22 +26,32 @@ def answer_tokens(tokenizer, batch):
 
 
 def sft(model, processor, batch, cfg, log):
-    inputs = prompts(processor, batch)
     tokens = answer_tokens(processor.tokenizer, batch)
     mask = tokens.ne(processor.tokenizer.pad_token_id)
-    scores = completion_logps(model, inputs, tokens, mask)
-    loss = -scores[mask].mean()
-    if log["step"] == 1:
-        with torch.no_grad():
-            diffs = []
-            for idx in buckets(batch):
-                subset = prompts(processor, [batch[i] for i in idx])
-                plain = completion_logps(model, subset, tokens[idx], mask[idx])
-                diffs.append((plain - scores[idx]).abs()[mask[idx]].max().item())
-            check_error(log, max(diffs))
-    loss.backward()
-    log["loss"] = loss.item()
+    log["loss"] = 0.0
+    for idx in buckets(batch):
+        inputs = prompts(processor, [batch[i] for i in idx])
+        assert inputs.attention_mask.all()
+        scores = completion_logps(model, inputs, tokens[idx], mask[idx])
+        valid = scores[mask[idx]]
+        if log["step"] == 1:
+            ref = builtin_loss(model, inputs, tokens[idx], mask[idx])
+            check_error(log, (ref + valid.mean()).abs().item(), limit=1e-4)
+        loss = -valid.sum() / mask.sum()
+        loss.backward()
+        log["loss"] += loss.item()
     return True
+
+
+@torch.no_grad()
+def builtin_loss(model, inputs, tokens, mask):
+    """Compare suffix-only scoring with the model's standard shifted-label loss."""
+    full = dict(inputs)
+    full["input_ids"] = torch.cat([inputs.input_ids, tokens], 1)
+    full["attention_mask"] = torch.cat([inputs.attention_mask, mask.long()], 1)
+    labels = torch.full_like(full["input_ids"], -100)
+    labels[:, -tokens.shape[1] :] = tokens.masked_fill(~mask, -100)
+    return model(**full, labels=labels, use_cache=False).loss
 
 
 def buckets(batch):
@@ -53,8 +63,8 @@ def buckets(batch):
     return indices.values()
 
 
-def check_error(log, error):
-    if not 0 <= error <= 0.5:
+def check_error(log, error, limit=0.5):
+    if not 0 <= error <= limit:
         raise ValueError(f"First-batch log probability mismatch: {error}")
     log["max_logp_difference"] = max(log.get("max_logp_difference", 0), error)
 

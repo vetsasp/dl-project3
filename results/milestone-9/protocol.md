@@ -33,6 +33,13 @@ token log probabilities against unpadded SFT / uncached GRPO scoring and verify
 the split-batch derivative against the single-batch ratio derivative. This
 checks the weighting algebra, not equivalence of reduced-precision kernels.
 
+**Pilot amendment, before any updates:** padded vs unpadded SFT token log
+probabilities differed by up to 0.561 in the initial batch, above the 0.5
+cutoff. Remove mixed-length prompt padding from SFT as well as GRPO. Accumulate
+SFT token sums across buckets divided by the global number of supervised tokens.
+Check each first-batch bucket's mean NLL against the model's built-in shifted
+label loss within 0.0001. The failed run did not reach an optimizer step.
+
 ## Outcomes and controls
 
 Use both views of each of the 180 development pairs. The **primary contrast**
