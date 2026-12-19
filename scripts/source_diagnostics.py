@@ -48,6 +48,15 @@ def sign(rows, delta):
     )
 
 
+def edit_trace(rows):
+    """Reuse the illustrated edit from the earlier discrepancy study."""
+    before, after = "edit-dev-0016-a", "edit-dev-0016-b"
+    keys = ((before, "aligned"), (after, "near"), (after, "read"), (after, "normal"))
+    assert [rows[k]["number"] for k in keys] == [8, 8, 8, None]
+    assert [rows[k]["target"] for k in keys] == [8, 9, 8, 9]
+    return [rows[k]["prediction"] for k in keys]
+
+
 def diagnostics(models, data):
     print("## Responses to the two questions\n")
     print("Counts out of 360. Switch = both correct. Image/text = that source on both")
@@ -61,6 +70,14 @@ def diagnostics(models, data):
     table(
         ["Policy", "Under by 1", "Over by 1"],
         ([name, sign(data[name], -1), sign(data[name], 1)] for name in models),
+    )
+    print("## One edit, three requests and a clean control\n")
+    print("Same [pair 0016](../milestone-8/edit.png) selected in Milestone 8 for a clean-SFT")
+    print("failure with a different claim. Here the caption stays at **8** as a ninth")
+    print("object appears. Each question is a separate model call. Cells are replies.\n")
+    table(
+        ["Policy", "Count before (8)", "Count after (9)", "Read after (8)", "No caption after (9)"],
+        ([name, *edit_trace(data[name])] for name in models),
     )
     print("## Repeatability on the original four policies\n")
     print("Changed parsed answers vs the Milestone 8 archive out of 360 per cell.")
