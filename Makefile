@@ -152,3 +152,11 @@ source-dev source-eval-smoke:
 hard-replicas:
 	$(MAKE) intervention-train SEED=42 ONLY=sft_hard
 	$(MAKE) intervention-train SEED=43 ONLY=sft_hard
+
+.PHONY: photo-smoke confirm
+photo-smoke:
+	uv run modal run confirmation_app.py::confirm --split smoke --manifest "$(SOURCES)"
+
+SEEDS ?= 41,42,43
+confirm:
+	uv run modal run confirmation_app.py::confirm --split "$(SPLIT)" --seeds "$(SEEDS)" $(if $(REPLICA_MANIFEST),--manifest "$(REPLICA_MANIFEST)")
