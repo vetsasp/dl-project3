@@ -6,6 +6,7 @@ from statistics import mean
 import audit_photos
 from audit_source_panel import ROOT, load
 from panel_report import percent, table
+from source_diagnostics import source_choices
 from source_report import COMPARISONS, report, summarize
 
 from seeing.conflict.metrics import effect_interval
@@ -26,6 +27,7 @@ def check_freeze():
         str(ROOT / "confirmation.md"),
         "scripts/audit_source_panel.py",
         "scripts/audit_photos.py",
+        "scripts/source_diagnostics.py",
         "scripts/source_report.py",
         "scripts/confirmation_report.py",
     ]
@@ -42,6 +44,22 @@ def by_seed(scores, names, keys):
             yield [name, seed, *cells]
 
 
+def modes(runs):
+    for name in runs[0]:
+        counts = [source_choices(data[name]) for data in runs]
+        n = sum(sum(c.values()) for c in counts)
+        yield [name, *(percent(sum(c[k] for c in counts) / n) for k in counts[0])]
+
+
+def trace(first_seed):
+    """First test pair at the same 8→9 transition as the development illustration."""
+    a, b = "edit-test-0007-a", "edit-test-0007-b"
+    keys = ((a, "aligned"), (b, "near"), (b, "read"), (b, "swap_image"), (b, "swap_text"))
+    for name, rows in first_seed.items():
+        assert rows[a, "aligned"]["number"] == rows[b, "near"]["number"] == 8
+        yield [name, *(rows[k]["prediction"] if k in rows else "—" for k in keys)]
+
+
 def synthetic(split, freeze):
     runs = []
     for seed in SEEDS:
@@ -52,6 +70,16 @@ def synthetic(split, freeze):
     if split == "test":
         keys.extend(("swap_joint", "all_four"))
     table(["Policy", "Seed", *keys], by_seed(scores, runs[0], keys))
+    print("Response modes on the original two questions, % of image–seed decisions.")
+    print("Image/text = gave the corresponding source to both questions.\n")
+    table(["Policy", "Both right", "Image", "Text", "Swapped", "Other"], modes(runs))
+    if split == "test":
+        print("First 8→9 test edit (0007), seed 41, caption fixed at 8. Raw parsed answers.")
+        print("Read-back and reordered questions refer to the second view.\n")
+        table(
+            ["Policy", "Before (8)", "After (9)", "Read (8)", "Swap image (9)", "Swap text (8)"],
+            trace(runs[0]),
+        )
     return scores
 
 
@@ -103,6 +131,7 @@ def photos(freeze):
         ),
     )
     table(["Policy", "Seed", *keys], by_seed(scores, runs[0], keys))
+    table(["Policy", "Both right", "Image", "Text", "Swapped", "Other"], modes(runs))
     return scores
 
 
