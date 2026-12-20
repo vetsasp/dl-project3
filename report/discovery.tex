@@ -1,0 +1,23 @@
+\heading{2}{Better counting, persistent copying}
+Tan et al.\ [5] found a reinforcement-learning advantage on visual arithmetic; Wang et al.\ [6] report that binary-reward GRPO can trail SFT in crowd counting. We tested the direction of the effect on simpler scenes. We trained SFT at \lrhi{} and GRPO at \lrlo. Raising GRPO to \lrhi{} (GRPO-H) moved seed-41 development accuracy from 81.0\% to 93.5\%. We added two replicas before the \href{\repo/tree/milestone-4-freeze}{first freeze}.
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Normal (\%) & Conflict (\%) & Caption match (\%) & Updates & Time (s)\\
+\midrule
+\input{build/training.tex}\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\note{Table 1}{500 test scenes. Normal and conflict score the image. Caption match scores agreement with the false number. Trained full-image rows give mean $\pm$ sample SD across seeds and mean H100 training time. GRPO draws 16,000 replies per fit. Tiles reuse weights (seed 41 for GRPO) and score the sum.}
+
+We found no GRPO advantage without captions. SFT led by 10.3 points $[7.5,13.2]$; matching rates narrowed that gap to 0.8 $[-0.3,1.9]$. GRPO-H led SFT under conflict by 2.5 $[0.7,4.3]$, yet still failed on half the scenes. Brackets give 95\% paired bootstrap intervals (5,000 scene resamples, seed 317) after averaging differences across fits. Without captions, shuffling images cost SFT 81.3 points and base 49.6.
+
+\lead{Tiling.} Inspired by spatial divide-and-conquer [4], we summed four nonoverlapping $252\times252$ crop counts. With captions we specified that the caption described the whole scene. Normal accuracy fell by 12.6 points for base and 36.2 for GRPO. Nine crops resized to the same resolution scored 20.4\% and 19.6\%. On 180 of 264 base overcounts with four crops, every local count matched the number of visible fragments: a single object cut in two can be counted twice (post-hoc).
+
+\subhead{The size of the error mattered}
+On 6--10 objects, SFT switched a correct answer to a false caption on 143/143 decisions for unit errors and 0/209 for errors of at least five. This exploratory comparison pooled seeds on different images. We therefore tested every claim from 1 to 10 on the \emph{same} new development images (seed-41 adapters).
+
+{\centering\includegraphics[width=.94\linewidth]{discrepancies.pdf}\par}
+\note{Figure 2}{180 images with 6--10 shapes. Shortfall is true count minus claimed count. A model can reject the caption but still miscount. Of 158 scenes SFT initially got right, it switched on 156 when the caption was one short and zero when it was five short.}

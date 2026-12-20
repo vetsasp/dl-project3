@@ -2,16 +2,26 @@
 
 **Can a small vision-language model resist a misleading caption when counting, yet report the caption when asked?** We compare training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
 
+[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-12/README.md) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
+
 **On 720 fresh images, moving 108 caption questions onto conflicting examples
-raised success on both requests from 5.1% to 77.8%.** The gain appeared in
-all three training seeds. A verification prompt reached 64.4%; stripping the
-caption for known image questions reached 87.1%. But the trained model scored
-just 18.1% on reserved paraphrases, 9.4% on larger counts and 19.2% on photos.
+raised joint accuracy from 5.1% to 77.8%.** We asked for the image count and
+the different number in the caption in separate calls. Both had to be right.
+The training arms used the same 2,000 images, captions and question frequencies.
+The gain was 72.7 percentage points (paired 95% interval 69.8 to 75.5) and
+positive for all three training seeds. A verification prompt reached 64.4%;
+stripping the caption for known image questions reached 87.1%.
+
+**The improvement depended on how we asked.** With questions reserved for
+testing, joint accuracy fell to 18.1%. It was 74.6% on new shapes and colors,
+9.4% on larger counts and 19.2% on photos.
 
 [Matched training and transfer](results/milestone-11/README.md) ·
 [Frozen protocol](results/milestone-11/confirmation.md) ·
 [Per-seed results](results/milestone-11/tables.md) ·
 [Comparison figure](results/milestone-11/transfer.png)
+
+## What led to the source-selection test?
 
 The [caption experiments](results/milestone-8/README.md) vary the claimed count
 on each image, then hold the claim fixed and add one object. These development
@@ -37,8 +47,6 @@ verification prompt and 17.2% with visual contrastive decoding. A rule that
 removes captions for known image questions reached 88.6%.
 [Comparison figure](results/milestone-10/comparison.png) ·
 [Methods and limitations](results/milestone-10/README.md) · [Paired results](results/milestone-10/tables.md)
-
-**[Counting study (PDF)](report/seeing-or-guessing.pdf)** · [LaTeX source](report/main.tex) · [Figures and tables](report/figures.py)
 
 **Held-out counting results:** On 500 scenes, supervised fine-tuning (SFT) reached 91.4%,
 versus 59.2% for the base model. Group relative policy optimization (GRPO)
@@ -71,9 +79,10 @@ source-selection replies (112,200 under `milestone-11-freeze`).
 `make verify-sources` isolates the matched training and confirmation study.
 The tables are regenerated under `runs/`. Each record is a decision:
 methods, conditions and seeds reuse scenes.
-The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/review.py).
-See [the review](results/milestone-7/README.md) for the optional check against
-the original CountBenchQA file.
+The independent pixel checks use NumPy and SciPy pinned in [review.py](scripts/review.py)
+and [audit_edits.py](scripts/audit_edits.py). For an optional comparison against
+the pinned CountBenchQA file, see the [original](results/milestone-7/README.md#verification-and-reproduction)
+and [confirmation](results/milestone-11/reproduction.md#optional-independent-public-label-check) commands.
 
 ## Run the models on GPUs
 
@@ -90,9 +99,9 @@ The pilot uses the pinned Qwen2.5-VL-3B-Instruct revision in `configs/pilot.toml
 the weights into the `dl-project3-hf` persistent cache on CPU before requesting a GPU. The
 GPU image contains the dependencies. Commit code and configuration changes before a run.
 `runs/pilot-*/` receives `summary.json` and `predictions.jsonl`; these local scratch runs are
-ignored. The pilot uses Transformers directly. For the recorded experiments,
-training and dev ran on H100s; the three held-out jobs requested H100 and
-reported H200 at runtime. See the [experiment ledger](results/README.md).
+ignored. The pilot uses Transformers directly. Training and the source-selection
+confirmation ran on H100s. The original three held-out jobs and the development
+caption sweep reported H200s. See the [experiment ledger](results/README.md).
 
 For the **original** held-out evaluation, use a separate checkout at
 `milestone-4-freeze` and follow its [reproduction instructions](results/milestone-4/protocol.md#reproduction).
@@ -133,12 +142,13 @@ from the original 200 CountBenchQA questions.
 We focus on counting: a constant question makes the image-free baseline measurable
 and lets us check labels independently. An in-range constant guess scores 10% on the
 main task and 20% on the five-count shift. Drawings are 504×504 with nonoverlapping
-shapes of varying sizes. All splits balance targets and contradictory claims. In
-conflict trials a known false claim excludes one count. The question alone is constant.
+shapes of varying sizes. The original splits balance targets and contradictory
+claims. The edit splits balance adjacent transitions, so interior counts appear
+twice as often as endpoints.
 
 ## Evaluation contract
 
-One JSON line per `(split, id, condition)` records `source_id`, `target`, optional caption
+For the original counting study, one JSON line per `(split, id, condition)` records `source_id`, `target`, optional caption
 `claim`, `raw` strings, parsed `prediction`, and `correct`. Malformed outputs are incorrect.
 Tiling sums row-major crop counts; a single invalid crop invalidates the total. The smoke
 pilot compares full images against 2×2 and 3×3 grids using the same question. Each grid
@@ -154,6 +164,12 @@ and timing. [Conflict outcomes](results/milestone-7/tables.md) distinguish image
 matches, caption matches and neither. For tiled conditions the score and caption
 agreement refer to the **sum**. A crop may contain no objects even though the
 training scenes have at least one.
+
+For the [source-selection study](results/milestone-11/confirmation.md), each
+model run and seed has its own JSONL file. Route reuses Clean's answers
+for identical inputs. `number` is the supplied claim and
+`target` is the answer for the requested source. The [scorer](src/seeing/source/scores.py)
+joins decisions by image ID and condition before aggregating over pairs.
 
 ## Milestone 2: training and validation
 
@@ -200,13 +216,15 @@ uv run scripts/plot_panel.py    # regenerate the held-out figure
 
 ## Rebuild the report
 
-`make report` regenerates example scenes, plots and result tables from the archive,
-then compiles `report/seeing-or-guessing.pdf`. Run from the repo root with uv, Make
-and a TeX Live installation containing `latexmk`, pdfLaTeX, TeX Gyre, Palatino,
+`make report` regenerates example scenes, plots and result tables from the archive
+using [figures.py](report/figures.py) and [evidence.py](report/evidence.py), then
+compiles [main.tex](report/main.tex) into `report/seeing-or-guessing.pdf`. Run from
+the repo root with uv, Make and a TeX Live installation containing
+`latexmk`, pdfLaTeX, TeX Gyre, Palatino,
 `microtype`, `booktabs`, `fancyhdr` and `hyperref`. The script declares its Pillow
 and Matplotlib versions inline. `make -s review` regenerates the
-[exploratory tables](results/milestone-7/tables.md). See the
-[review notes](results/milestone-7/README.md) for the latest figure sources.
+[exploratory tables](results/milestone-7/tables.md). The
+[report notes](results/milestone-12/README.md) link each page to its evidence.
 
 ## Original December 2026 schedule
 
@@ -222,8 +240,8 @@ and Matplotlib versions inline. `make -s review` regenerates the
 - **21–22:** Review failures, plot results, draft the report and check reproducibility.
 
 The [ledger](results/README.md) separates these targets from actual run dates.
-Milestone 7 reviews the counting experiments. The evaluation freeze applies to the archived
-counting comparison. See `AGENTS.md` for experiment and course requirements.
+The counting and source-selection studies use separate freezes (`milestone-4-freeze`
+and `milestone-11-freeze`). See `AGENTS.md` for experiment and course requirements.
 
 ## Acknowledgments
 

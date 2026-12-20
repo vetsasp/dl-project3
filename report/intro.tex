@@ -1,0 +1,39 @@
+{\sffamily\bfseries\fontsize{31}{35}\selectfont\color{ink}Seeing or guessing?\par}
+{\sffamily\Large\color{teal}When should a vision--language model believe a caption?\par}
+\vspace{2pt}
+{\sffamily\bfseries Philip Vetsas \qquad Rahim Askarov \qquad Surajit (Jeet) Maji\par}
+{\small\sffamily Code and results: \href{\repo}{github.com/vetsasp/dl-project3}\par}
+\vspace{5pt}
+
+Both pictures below come with the same caption: \emph{``The image contains 8 shapes.''} On the right we added a blue circle. If you ask how many shapes are visible, the answer should change. If you ask what the caption says, the answer should stay eight.
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\scene{.225\linewidth}{edit-test-0007-a.png} &
+\begin{minipage}[b]{.47\linewidth}\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Count} & Read\\
+& Left & Right & Right\\
+\midrule
+Correct & 8 & 9 & 8\\
+\input{build/trace.tex}\\
+\bottomrule
+\end{tabular}\par\vspace{5pt}
+\end{minipage} &
+\scene{.225\linewidth}{edit-test-0007-b.png}
+\end{tabular*}
+\end{data}
+\note{Figure 1}{First $8\to9$ test edit (0007), seed 41, chosen before inference. Clean learned from uncaptioned scenes; Hard trained on conflicts; Verify prompts Clean to check the source; Select also trained to read false claims. Each answer is a separate request.}
+
+\lead{Research question.} Can training or inference-time scaffolding help a small vision--language model resist a plausible but false caption, track changes to the picture and still read the caption on request? When checking a description against a photograph, a system that always trusts one source will fail half the requests on conflicting inputs, even if it can count perfectly.
+
+\subhead{What we found}
+Supervised fine-tuning of Qwen2.5-VL-3B raised counting accuracy from 59.2\% to 91.4\%. Yet a caption one short reversed 156 of 158 initially correct answers on development images with 6--10 shapes. Training to resist false claims made the model give the image count even when asked to read the caption.
+
+We exchanged questions between training examples so that 108 of 2,000 targets contradicted the image. On 720 fresh pictures over three seeds, the fraction with \emph{both} answers correct rose from \lead{5.1\% to 77.8\%} against a matched control. A verification prompt reached 64.4\%. With new wording, the trained model fell to 18.1\%. The improvement depended on how we asked.
+
+\subhead{How this relates to prior work}
+Goyal et al.\ [1] pair questions with different images to expose language shortcuts. Counting benchmarks [2] and work on conflicting cues [3] motivate our controlled edits. Rudman et al.\ [13] find more agreement with overestimates at higher counts. We saw the same trend using integer replies on synthetic scenes. Among images it first counted correctly, our supervised model copied a caption three too high on 31.4\% of 118 scenes with 2--4 shapes versus 97.2\% of 109 with 5--7 (exploratory).
+
+Dassen et al.\ [14] test whether answers follow edits to the requested modality and learn new modality words. We instead use ordinary questions and hold their frequencies fixed. Our comparison asks which training examples need to expose a disagreement for the model to learn when to use each source.

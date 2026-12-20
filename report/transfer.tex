@@ -1,0 +1,16 @@
+\heading{6}{Which gains travel beyond the training set?}
+We ran the same frozen policies on three new sets. \lead{Style} changes both color and shape, using 90 pairs of diamond scenes (1--10 objects). \lead{Count} uses familiar shapes but 80 pairs with 11--15 objects, outside fine-tuning. This also changes density and digit frequencies. For these tests we used the original question templates.
+
+{\centering\includegraphics[width=\linewidth]{shifts.pdf}\par}
+\note{Figure 3}{Joint success on off-by-one conflicts. Small dots show the three training seeds; diamonds and printed percentages give their mean. The photos use explicit source instructions. Route is omitted because its templates do not cover the photographs.}
+
+\lead{Changing appearance preserved the gain but exposed a cost.} On diamonds, Select led Agree in joint success by 62.4 points $[57.2,67.4]$. Yet Select counted 79.6\% correctly with a false caption versus only 59.1\% with a true one. It got both views right under fixed text on 52.8\% of trials, trailing Verify by 12.0 points $[5.7,18.0]$. Joint success checks only conflicting inputs. A model can do well there while mishandling truthful descriptions.
+
+\lead{The effect reversed on larger counts.} On 11--15 objects, Select scored 29.2\% without text. It reported the caption perfectly on request but also gave that answer to the image question 86.5\% of the time. Joint success was 9.4\%, trailing Agree by 20.0 points $[16.2,24.0]$. Clean copied every false caption, repeating the original count-shift failure. Even the best joint mean (29.4\%) fell well below the 62.5\% ceiling for a lookup exploiting adjacent errors.
+
+\subhead{Photographs and natural questions}
+On 200 CountBenchQA questions [10,11], base, SFT and GRPO scored 79.5\%, 81.0\% and 79.0\% without captions (seed 41). For confirmation we excluded those 200 rows and their 199 unique images. We shuffled the remaining rows (seed 2111) and took 120 distinct photographs, capping the long side at 672 pixels. We used batches of up to eight photos or 32 synthetic images.
+
+Each photograph received its original question, then two explicit requests with the same false proposed answer. We prepended ``Caption: The answer is $c$'' and used the Swap instructions. We alternated $c$ one above and one below the reference. We resampled whole photographs for intervals. Verify retained the instruction about shapes even for natural objects: this evaluates transfer of a fixed intervention across both content and wording.
+
+Select counted 73.3\% correctly without captions versus 73.6\% for Clean. Under conflict, Select gained 12.5 points in read-back over Agree but lost 3.9 in image accuracy. Joint success improved by 6.9 points $[0.8,13.3]$, reaching just 19.2\%. Its 3.6-point lead over Verify was uncertain $[-1.9,9.4]$. The 12.1\% Swap score on shapes cautions against attributing weak transfer solely to photographic complexity.

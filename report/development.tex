@@ -1,0 +1,24 @@
+\heading{3}{What does a high conflict score mean?}
+\lead{A number can influence an answer without winning.} For the images in Figure 2 we scored each candidate integer and stop token by teacher forcing, without the decoding penalty. Adding a caption one short reduced SFT's mean log odds of truth versus the false number from 4.64 to $-5.20$ nats. A caption five short reduced them from 13.46 to 2.25. Distant claims shifted the scores even more but started further behind. The model need not have recognized them as implausible.
+
+To control for number frequency, we equally weighted true counts $(5,6,9,10)$ and used claims $(6,5,10,9)$ versus $(9,10,5,6)$. The same numbers now occur on both sides. SFT matched the nearer claim 65.6 points more often $[60.0,71.3]$. The direction of error can change within images. Wording also matters: for one-short claims on 6--10 shapes, SFT matched 98.3\% after ``Caption,'' 40.0\% after ``An expert counted,'' 13.3\% after ``Someone guessed'' and 0.6\% as an image identifier.
+
+\subhead{Two questions about the same conflict}
+Our 360 development images form 180 pairs (data seed 823): 20 per transition from $1\to2$ through $9\to10$. Each edit adds one object without changing earlier shapes. Each view's false caption gives the other view's count. We ask separately for the image count and ``How many shapes does the caption report?'' \lead{Joint success} requires both answers correct on one view. \lead{Edit success} holds the caption fixed and requires both image counts correct, averaging over the two possible captions. A fixed text-only answer cannot pass.
+
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Training & Plain & Conflict & Read & Joint & Aligned & Edit\\
+\midrule
+\input{build/mixtures.tex}\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\note{Table 2}{Development accuracy (\%), seed 41. All adapters trained on image questions only. Plain and aligned score counts with no caption and a correct one, respectively. Conflict scores the image under a unit error; Read scores the caption.}
+
+\lead{Changing the training distribution.} Clean SFT saw no captions. Aligned SFT saw 1,000 true captions. Other mixtures used the same 1,000 plain, 500 true and 500 false examples. We matched false-number frequencies: Random had 105 unit errors, Hard had 500. Curriculum assigned larger errors earlier within each true count, preserving Random's count--claim table. We used \lrhi{} for both objectives. Hard and Random took 124--125 seconds for SFT, 152--159 for GRPO.
+
+Hard versus Random SFT gained 5.3 points on conflict $[3.3,7.5]$ but lost 10.3 on joint success $[-13.6,-6.9]$. GRPO showed the same tradeoff ($+8.6$, $-7.5$). Hard SFT gave the image count twice on 334/360 views. Yet replacing a true caption with a near error fixed 33 counts and broke none: the model was still sensitive to the caption.
+
+\lead{Uncertainty.} All paired synthetic intervals use 5,000 bootstrap draws within count transitions (seed 823). We kept both views, prompts and methods together. Development intervals describe one fit per method. Changing hardware and batch packing between the sweep and Table 2 changed 31/5,760 overlapping replies. We compare methods within runs.

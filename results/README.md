@@ -16,14 +16,17 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [9 — Conflict training and source selection](milestone-9/README.md) | Dec 19 | Dec 18–19 | $2.0516 |
 | [10 — Verification, visual contrast and routing](milestone-10/README.md) | Dec 20 | Dec 19 | $1.7438 |
 | [11 — Matched supervision and frozen confirmation](milestone-11/README.md) | Dec 20 | Dec 20 | $7.9472 |
+| [12 — Report and reproduction review](milestone-12/README.md) | Dec 21–22 | Dec 20 | $0.0000 |
 
 Project total through frozen confirmation: **$17.6172** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 
-**[Research report (PDF)](../report/seeing-or-guessing.pdf)**
-The earlier draft and its checksum are preserved at `milestone-5` and `milestone-6`.
-The new [diagnostics](milestone-7/tables.md) use the archived predictions.
+**[Research report (PDF)](../report/seeing-or-guessing.pdf)** · [Evidence by page](milestone-12/README.md)
+
+The original counting drafts are preserved at `milestone-5` through `milestone-7`.
+The [counting protocol](milestone-4/protocol.md) and [source-selection protocol](milestone-11/confirmation.md)
+govern separate held-out evaluations.
 
 ## Milestone 1 — Counting pilot
 
