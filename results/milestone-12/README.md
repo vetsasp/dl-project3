@@ -46,3 +46,40 @@ fits and then sampling 40 whole pairs with replacement per transition
 gave a 72.69-point difference and a 69.77 to 75.60 interval in a separate
 NumPy replay (5,000 draws, seed 317). The report uses the prespecified
 Python bootstrap (seed 823), 69.8 to 75.5 after rounding.
+
+The gain came mostly from reading the caption when asked. Conflict
+counting changed by −0.4 points. The gain over Agree shrank to 16.0
+points on reserved questions and reversed on 11–15 shapes. All three
+seeds share the same images. The intervals measure sampling uncertainty
+for those fits, not variation across future training runs or prompts.
+
+## Clean-clone review
+
+On Dec 20 we checked report commit `3de1220` in a separate full clone
+with both freeze tags. From the repository root:
+
+```sh
+make setup
+make verify
+make report
+git diff --exit-code HEAD
+sha256sum report/seeing-or-guessing.pdf
+```
+
+With uv 0.13.9, Python 3.12.13 and TeX Live 2026 (pdfTeX 1.40.29), all
+29 tests passed. The audit found 4,458 distinct synthetic images and one
+added object per edit. The training manifests and regenerated tables
+matched the archive byte for byte, including the analysis of 112,200
+confirmation replies. The saved [BF16 gradient discrepancy](../milestone-8/gradient.md)
+is reported by the audit and discussed on page two. These commands
+recompute scores from saved outputs; training and inference are separate
+[GPU experiments](../../README.md#run-the-models-on-gpus).
+
+The rebuild left the checkout clean and matched the committed PDF byte
+for byte (265,330 bytes). We inspected all eight pages, including the
+14 references on page eight, and checked the page-one repository link
+and embedded fonts. The final LaTeX pass had no warnings or box overflows.
+The checksum below identifies this build; other TeX installations may
+produce different PDF bytes.
+
+**SHA-256:** `4acda49275c18738f06c838083db3dcb826d88e8122cc9f437d51732925cc77a`
