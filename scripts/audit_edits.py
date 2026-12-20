@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from seeing.conflict.pairs import pairs
 from seeing.data import SIZES, scenes
+from seeing.source.panel import families
 
 
 def register(image, seen):
@@ -44,5 +45,9 @@ if __name__ == "__main__":
     spec = tomllib.loads((ROOT / "configs/conflict.toml").read_text())
     for split in spec["pairs_per_transition"]:
         for pair in pairs({**spec, "split": split}):
+            check(pair, seen)
+    shifts = tomllib.loads((ROOT / "configs/confirmation.toml").read_text())
+    for split in ("style", "count"):
+        for pair in families({**spec, **shifts, "split": split}):
             check(pair, seen)
     print(f"{len(seen):,} distinct RGB arrays; every edit adds one connected object")

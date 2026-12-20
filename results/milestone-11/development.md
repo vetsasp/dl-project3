@@ -45,3 +45,9 @@ Include the deterministic routing baseline on its original templates.
 Advance both training arms as a controlled comparison, regardless of sign.
 Use the development results to specify the primary endpoint and comparators
 in a separate confirmation freeze. Never pool development and confirmation.
+
+The paired paraphrases use “Use the image, not the caption” and “Use the
+caption, not the image” before the same shape-count question. They contain
+the same words; a rule keyed to the presence of “caption” cannot distinguish
+them. The diagnostic `all_four` requires success on both requests under
+both wordings for one picture. It is stricter than average question accuracy.
