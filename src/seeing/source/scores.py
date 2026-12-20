@@ -6,10 +6,17 @@ from statistics import mean
 from ..conflict.metrics import effect_interval
 from ..interventions.metrics import family_score, hit
 from ..scaffolds.prompts import route
-from .panel import STANDARD
+from .panel import FRESH, REPHRASED, STANDARD
 
 ORIGINAL = ("normal", "near", "read", "joint", "aligned", "both")
 UNSEEN = ("swap_image", "swap_text", "swap_joint", "all_four")
+HELD_OUT = (*FRESH, "fresh_joint", "all_six")
+COMPOUND = {
+    "swap_joint": REPHRASED,
+    "all_four": ("near", "read", *REPHRASED),
+    "fresh_joint": FRESH,
+    "all_six": ("near", "read", *REPHRASED, *FRESH),
+}
 
 
 def routing(queries, clean):
@@ -28,12 +35,9 @@ def routing(queries, clean):
 
 
 def score(rows, pair, key):
-    if key in ("swap_joint", "all_four"):
-        required = ["swap_image", "swap_text"]
-        if key == "all_four":
-            required.extend(("near", "read"))
+    if key in COMPOUND:
         return mean(
-            all(hit(rows, s, condition) for condition in required)
+            all(hit(rows, s, condition) for condition in COMPOUND[key])
             for s in (pair.before, pair.after)
         )
     return family_score(rows, pair, key)

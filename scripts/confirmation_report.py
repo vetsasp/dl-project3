@@ -28,6 +28,8 @@ def check_freeze():
         "scripts/audit_source_panel.py",
         "scripts/audit_photos.py",
         "scripts/source_diagnostics.py",
+        "scripts/panel_report.py",
+        "scripts/audit_interventions.py",
         "scripts/source_report.py",
         "scripts/confirmation_report.py",
     ]
@@ -51,6 +53,12 @@ def modes(runs):
         yield [name, *(percent(sum(c[k] for c in counts) / n) for k in counts[0])]
 
 
+def coverage(runs):
+    rows = [r for data in runs for m, rs in data.items() if m != "route" for r in rs.values()]
+    invalid = sum(r["prediction"] is None for r in rows)
+    print(f"Generated replies: {len(rows):,}; invalid: {invalid:,} (scored as errors).\n")
+
+
 def trace(first_seed):
     """First test pair at the same 8→9 transition as the development illustration."""
     a, b = "edit-test-0007-a", "edit-test-0007-b"
@@ -66,9 +74,10 @@ def synthetic(split, freeze):
         cfg, data = load(ROOT / split / str(seed), MANIFEST, split, seed, freeze)
         runs.append(data)
     scores = report(cfg, runs)
+    coverage(runs)
     keys = ["normal", "near", "read", "joint"]
     if split == "test":
-        keys.extend(("swap_joint", "all_four"))
+        keys.extend(("swap_joint", "fresh_joint", "all_six"))
     table(["Policy", "Seed", *keys], by_seed(scores, runs[0], keys))
     print("Response modes on the original two questions, % of image–seed decisions.")
     print("Image/text = gave the corresponding source to both questions.\n")
@@ -118,6 +127,7 @@ def photos(freeze):
         for k in keys
     }
     print(f"## CountBenchQA: {len(examples)} images, {len(SEEDS)} seeds\n")
+    coverage(runs)
     table(
         ["Policy", *keys],
         ([name, *(summarize(scores[name, k]) for k in keys)] for name in runs[0]),

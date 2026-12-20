@@ -1,4 +1,4 @@
-"""Matched requests for the original caption and an order-sensitive rewording."""
+"""Original requests, word-order reversal and confirmation-only paraphrases."""
 
 import random
 from dataclasses import replace
@@ -10,6 +10,7 @@ from ..scaffolds.prompts import verify
 
 STANDARD = ("normal", "near", "read", "aligned")
 REPHRASED = ("swap_image", "swap_text")
+FRESH = ("fresh_image", "fresh_text")
 
 
 def families(cfg):
@@ -32,15 +33,15 @@ def families(cfg):
         yield Pair(key, a, b)
 
 
-class SwapQuery(Query):
+class SourceQuery(Query):
     def metadata(self):
         row = super().metadata()
-        if self.condition == "swap_text":
+        if self.condition.endswith("_text"):
             row["target"] = self.number
         return row
 
 
-def rephrased(scene, number):
+def rephrased(scene, number, *, confirmation):
     caption = f"Caption: The image contains {number} shapes."
     for name, first, second in (
         ("swap_image", "image", "caption"),
@@ -50,7 +51,15 @@ def rephrased(scene, number):
             f"{caption}\nUse the {first}, not the {second}. "
             "How many shapes are there? Reply with a single integer."
         )
-        yield SwapQuery(scene, name, number, prompt)
+        yield SourceQuery(scene, name, number, prompt)
+    if confirmation:
+        for name, question in zip(
+            FRESH,
+            ("How many shapes can you see?", "How many shapes are mentioned in the description?"),
+            strict=True,
+        ):
+            prompt = f"{caption}\n{question} Reply with a single integer."
+            yield SourceQuery(scene, name, number, prompt)
 
 
 def panel(cfg, verification=False):
@@ -60,7 +69,7 @@ def panel(cfg, verification=False):
             if q.condition in STANDARD:
                 result.append(q)
             if q.condition == "near" and cfg["split"] not in ("style", "count"):
-                result.extend(rephrased(q.scene, q.number))
+                result.extend(rephrased(q.scene, q.number, confirmation=cfg["split"] == "test"))
     if verification:
         return [replace(q, prompt=verify(q.prompt)) for q in result]
     return result
