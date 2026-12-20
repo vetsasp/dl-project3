@@ -2,7 +2,65 @@
 
 **Target:** Dec 20, 2026. **Design:** Dec 19–20. **Runs:** Dec 20.
 [Question exchange](development.md) · [Confirmation protocol](confirmation.md) ·
-[Reproduction commands](reproduction.md) · [Development tables](dev-tables.md)
+[Reproduction commands](reproduction.md) · [Development tables](dev-tables.md) ·
+[Confirmation tables](tables.md)
+
+**Requiring a model to read 108 false claims during training improved joint
+accuracy from 5.1% to 77.8% on the original requests.** This held for all
+three seeds on new pictures. It did not generalize reliably: joint accuracy
+was 18.1% on questions reserved for the test and 9.4% on larger counts.
+
+![Image, read-back and joint accuracy on fresh shapes and photographs](transfer.png)
+
+## Frozen confirmation
+
+The [freeze](https://github.com/vetsasp/dl-project3/tree/milestone-11-freeze)
+at `621d12b` preceded all four evaluations. All 112,200 generated replies
+parsed. The same 12 fits were used throughout. A successful joint trial
+requires both the true count and the different caption number on the same
+image under their respective requests. Route is computed from Clean's
+exact responses to known prompts and adds no inference calls.
+
+| Joint accuracy (%) | Clean | Verify | Hard | Agree | Select | Route |
+|---|---:|---:|---:|---:|---:|---:|
+| 1–10, original questions | 15.9 | 64.4 | 3.2 | 5.1 | 77.8 | 87.1 |
+| 1–10, order reversal | 5.9 | 17.7 | 0.6 | 1.0 | 12.1 | — |
+| 1–10, reserved questions | 16.0 | 21.3 | 1.9 | 2.1 | 18.1 | — |
+| New shapes and colors | 22.8 | 64.1 | 7.4 | 12.2 | 74.6 | 64.6 |
+| 11–15 objects | 0.0 | 0.2 | 27.7 | 29.4 | 9.4 | 27.7 |
+| CountBenchQA | 17.2 | 15.6 | 11.7 | 12.2 | 19.2 | — |
+
+**Primary test.** On [720 new pictures](test), Select minus Agree was
++72.7 percentage points (paired 95% interval +69.8 to +75.5). It met the
+prespecified rule: positive lower bound and positive in each fit (532 vs
+42, 543 vs 37 and 606 vs 32 successes). Caption read-back rose 74.8 points
+while image accuracy under conflict changed by −0.4 (−1.0 to +0.2).
+Select counted both edited views with the same caption on 83.7% of
+trials, versus 81.7% for Agree. Intervals resample whole edit families
+within transitions after averaging paired differences across seeds. They
+condition on the fitted adapters; the seed SD for Select's joint score was
+5.5 points. Only the primary contrast had a decision rule.
+
+**Training versus scaffolding.** On original questions, Select beat Verify
+by 13.4 points (+10.6 to +16.1) but trailed Route by 9.3. On the order
+reversal, Verify led Select by 5.6 (+2.8 to +8.5). Only 7.2% of Select
+trials got all six answers right across the three wordings, versus 11.4%
+for Verify. On the reserved questions Select counted correctly on 92.2%
+but read correctly on just 24.6%. The failure is largely in following the
+read-back request. Route exploits a fixed grammar and does not cover the
+paraphrases. These comparisons concern particular prompts and one backbone.
+
+**Transfer.** On [diamonds](style), Select's gain over Agree was 62.4
+points (+57.2 to +67.4), yet its counts were more accurate under false
+captions (79.6%) than true ones (59.1%). On [11–15 objects](count) Select
+trailed Agree by 20.0 points (−24.0 to −16.2) and returned the caption on
+both requests 86.5% of the time. Count, density and digit lengths change
+together. On [120 distinct photographs](public) Select gained 6.9 points
+over Agree (+0.8 to +13.3) but just 3.6 over Verify (−1.9 to +9.4).
+The photos also change the questions and caption format. Use the order
+reversal results as the closer wording comparison. We verified the item
+metadata of every fit against the pinned Parquet file. We cannot exclude
+exposure during pretraining.
 
 ## Why teach a model to give a wrong count?
 
@@ -114,3 +172,14 @@ original milestones. All training and evaluation jobs run sequentially.
 | [Development](dev) | `2c0d872` | `ap-IOoX3xWS2tVrjiPRnzLbS2` | $0.6177 |
 | [Hard 42](replicas/hard42) | `b86c171` | `ap-NDdTAubeZx0BJDuF1mnSyf` | $0.1740 |
 | [Hard 43](replicas/hard43) | `b86c171` | `ap-FD3I3TDbC8XQxnFTQofinZ` | $0.1972 |
+| [Test](test) | `621d12b` | `ap-u3e9Ei0zQBx2tCP7sNBsxj` | $3.6151 |
+| [Style](style) | `621d12b` | `ap-apUGW8WWs0PLBHDUjKPY6W` | $0.6308 |
+| [Count](count) | `621d12b` | `ap-XPghvZABDnJAeOVjHnKxTG` | $0.5686 |
+| [CountBenchQA](public) | `621d12b` | `ap-I4BsAm3lVXrjYefB4eLGZD` | $0.3264 |
+
+All four confirmation jobs used one H100 at a time. Summed evaluation-loop
+seconds across seeds were 2,956.2, 483.4, 433.4 and 231.5 respectively.
+Peak allocated memory was 45.68 GiB. Timers exclude model loading and
+include input preparation that is cached across ordinary policies, so
+they do not provide a fair per-policy speed ranking. **Milestone total:
+$7.9472** before credits, including the interrupted job.

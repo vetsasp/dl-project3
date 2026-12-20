@@ -15,8 +15,9 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [8 — Paired caption and image interventions](milestone-8/README.md) | Dec 18 | Dec 18 | $1.2617 |
 | [9 — Conflict training and source selection](milestone-9/README.md) | Dec 19 | Dec 18–19 | $2.0516 |
 | [10 — Verification, visual contrast and routing](milestone-10/README.md) | Dec 20 | Dec 19 | $1.7438 |
+| [11 — Matched supervision and frozen confirmation](milestone-11/README.md) | Dec 20 | Dec 20 | $7.9472 |
 
-Project total through the inference-time study: **$9.6701** of the $20 target ($25 ceiling).
+Project total through frozen confirmation: **$17.6172** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 

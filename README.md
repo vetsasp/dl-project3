@@ -1,6 +1,17 @@
 # Seeing or guessing?
 
-**Can a small vision-language model resist plausible misinformation and still respond to changes in the image?** We study training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
+**Can a small vision-language model resist a misleading caption when counting, yet report the caption when asked?** We compare training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
+
+**On 720 fresh images, moving 108 caption questions onto conflicting examples
+raised success on both requests from 5.1% to 77.8%.** The gain appeared in
+all three training seeds. A verification prompt reached 64.4%; stripping the
+caption for known image questions reached 87.1%. But the trained model scored
+just 18.1% on reserved paraphrases, 9.4% on larger counts and 19.2% on photos.
+
+[Matched training and transfer](results/milestone-11/README.md) ·
+[Frozen protocol](results/milestone-11/confirmation.md) ·
+[Per-seed results](results/milestone-11/tables.md) ·
+[Comparison figure](results/milestone-11/transfer.png)
 
 The [caption experiments](results/milestone-8/README.md) vary the claimed count
 on each image, then hold the claim fixed and add one object. These development
@@ -55,9 +66,10 @@ The first run downloads Python dependencies. These commands use saved prediction
 without model weights, cloud credentials or GPU charges. `make verify` compares the
 original experiment files and manifest to `milestone-4-freeze`, checks 87,760
 original records (64,400 held-out), 21,168 caption study records, 24,192
-training-intervention decisions and 27,540 inference-time replies.
-`make verify-interventions` and `make verify-scaffolds` isolate the two latest
-studies. The tables are regenerated under `runs/`. Each record is a decision:
+training-intervention decisions, 27,540 inference-time replies and 123,660
+source-selection replies (112,200 under `milestone-11-freeze`).
+`make verify-sources` isolates the matched training and confirmation study.
+The tables are regenerated under `runs/`. Each record is a decision:
 methods, conditions and seeds reuse scenes.
 The independent pixel check uses NumPy and SciPy pinned in [review.py](scripts/review.py).
 See [the review](results/milestone-7/README.md) for the optional check against
@@ -89,6 +101,10 @@ caption study, use the current checkout and the [experiment commands](results/mi
 The [training and assessment commands](results/milestone-9/README.md#reproduction)
 reproduce the conflict-aware adapters and source-selection comparison.
 Use those adapters for the [inference-time study](results/milestone-10/README.md#reproduction).
+The [source-selection commands](results/milestone-11/reproduction.md) cover
+the matched Agree and Select fits, frozen evaluation and verification against
+the original CountBenchQA file. The GPU confirmation runner requires a
+checkout of `milestone-11-freeze`.
 
 ## Data contract
 
@@ -105,6 +121,14 @@ image and question only, except for explicit caption treatments. All conditions 
 | test | 500 | 1–10 | Frozen main comparison |
 | ood_count | 150 | 11–15 | Extrapolation |
 | ood_style | 150 | 1–10 | Novel shapes and colors |
+
+The follow-up uses separate one-object edits (data seed 823): 9 smoke,
+180 development, 360 test, 90 new-style and 80 larger-count pairs.
+We keep both views together for resampling. On conflicting inputs we
+score whether the model answers *both* the counting and read-back requests
+correctly. A second measure fixes the text and requires both image counts
+correct across the edit. A public panel adds 120 photographs disjoint
+from the original 200 CountBenchQA questions.
 
 We focus on counting: a constant question makes the image-free baseline measurable
 and lets us check labels independently. An in-range constant guess scores 10% on the

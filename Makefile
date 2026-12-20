@@ -63,7 +63,7 @@ report-panel:
 review:
 	uv run scripts/review.py
 
-verify: check audit-panel verify-conflict verify-interventions verify-scaffolds
+verify: check audit-panel verify-conflict verify-interventions verify-scaffolds verify-sources
 	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
 	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
 	uv run python scripts/diagnose.py
