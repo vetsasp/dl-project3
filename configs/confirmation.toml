@@ -1,0 +1,6 @@
+policies = ["clean", "verify", "hard", "agree", "select"]
+bootstrap_seed = 823
+style_pairs_per_transition = 10
+count_pairs_per_transition = 20
+public_size = 120
+public_seed = 2111

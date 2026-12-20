@@ -10,7 +10,8 @@ PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
                ':(exclude)src/seeing/interventions' ':(exclude)configs/interventions.toml' \
                ':(exclude)src/seeing/scaffolds' ':(exclude)configs/scaffolds.toml' \
-               ':(exclude)src/seeing/source' ':(exclude)configs/source.toml'
+               ':(exclude)src/seeing/source' ':(exclude)configs/source.toml' \
+               ':(exclude)configs/confirmation.toml'
 
 setup:
 	uv sync --locked
@@ -141,3 +142,13 @@ source-smoke:
 
 source-train:
 	uv run modal run source_app.py::source_train --seeds "$(SEED)" $(if $(ONLY),--only "$(ONLY)")
+
+SOURCES ?= runs/sources.json
+.PHONY: source-dev source-eval-smoke
+source-dev source-eval-smoke:
+	uv run modal run source_eval_app.py::source_panel --manifest "$(SOURCES)" --split $(if $(filter source-dev,$@),dev,smoke)
+
+.PHONY: hard-replicas
+hard-replicas:
+	$(MAKE) intervention-train SEED=42 ONLY=sft_hard
+	$(MAKE) intervention-train SEED=43 ONLY=sft_hard

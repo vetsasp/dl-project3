@@ -1,0 +1,42 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "seed": 317,
+    "max_new_tokens": 8,
+    "rank": 8,
+    "alpha": 16,
+    "train_seed": 41,
+    "max_grad_norm": 1.0,
+    "batch_size": 16,
+    "steps": 6,
+    "lr": 5e-05,
+    "checkpoints": [
+      6
+    ],
+    "method": "agree",
+    "objective": "sft",
+    "mixture": "hard",
+    "smoke": true,
+    "assignment_seed": 503,
+    "per_direction_template": 2,
+    "commit": "f741fbbd811da738c832163bff76393f38b4e3a8"
+  },
+  "adapter": "source-agree41-f741fbbd-1797757229022856770",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "trainable_params": 1843200,
+  "updates": 6,
+  "training_s": 12.848895725000002,
+  "peak_allocated_gib": 25.400139331817627,
+  "loss_differences": {
+    "('image', -1, 0)": 2.9802322387695312e-08,
+    "('image', -1, 1)": 0.0,
+    "('image', 0, 1)": 0.0,
+    "('text', 1, 1)": 0.0,
+    "('image', -1, 2)": 2.3283064365386963e-10,
+    "('text', 0, 1)": 0.0,
+    "('image', 1, 1)": 0.0,
+    "('image', 0, 2)": 0.0,
+    "('text', 2, 1)": 0.0
+  }
+}
