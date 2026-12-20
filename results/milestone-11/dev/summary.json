@@ -1,0 +1,143 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "max_new_tokens": 8,
+    "policies": [
+      "clean",
+      "verify",
+      "hard",
+      "agree",
+      "select"
+    ],
+    "bootstrap_seed": 823,
+    "style_pairs_per_transition": 10,
+    "count_pairs_per_transition": 20,
+    "public_size": 120,
+    "public_seed": 2111,
+    "seed": 823,
+    "batch_size": 32,
+    "pairs_per_transition": {
+      "smoke": 1,
+      "dev": 20,
+      "test": 40
+    },
+    "split": "dev",
+    "train_seed": 41,
+    "adapters": {
+      "clean": {
+        "run": "sft-1612147f-1797537907648256891",
+        "recipe": {
+          "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+          "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+          "max_new_tokens": 8,
+          "seed": 317,
+          "rank": 8,
+          "alpha": 16,
+          "train_seed": 41,
+          "max_grad_norm": 1.0,
+          "batch_size": 16,
+          "steps": 125,
+          "lr": 5e-05,
+          "method": "sft"
+        }
+      },
+      "hard": {
+        "run": "caption-sft_hard-41-ab6b62e2-1797701125348889972",
+        "recipe": {
+          "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+          "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+          "seed": 317,
+          "max_new_tokens": 8,
+          "rank": 8,
+          "alpha": 16,
+          "train_seed": 41,
+          "max_grad_norm": 1.0,
+          "batch_size": 16,
+          "steps": 125,
+          "lr": 5e-05,
+          "checkpoints": [
+            25,
+            50,
+            75,
+            100,
+            125
+          ],
+          "method": "sft_hard",
+          "objective": "sft",
+          "mixture": "hard",
+          "smoke": false
+        }
+      },
+      "agree": {
+        "run": "source-agree41-f741fbbd-1797757306633558993",
+        "recipe": {
+          "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+          "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+          "seed": 317,
+          "max_new_tokens": 8,
+          "rank": 8,
+          "alpha": 16,
+          "train_seed": 41,
+          "max_grad_norm": 1.0,
+          "batch_size": 16,
+          "steps": 125,
+          "lr": 5e-05,
+          "checkpoints": [
+            125
+          ],
+          "method": "agree",
+          "objective": "sft",
+          "mixture": "hard",
+          "smoke": false,
+          "assignment_seed": 503,
+          "per_direction_template": 2
+        }
+      },
+      "select": {
+        "run": "source-select41-f741fbbd-1797757507249493073",
+        "recipe": {
+          "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+          "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+          "seed": 317,
+          "max_new_tokens": 8,
+          "rank": 8,
+          "alpha": 16,
+          "train_seed": 41,
+          "max_grad_norm": 1.0,
+          "batch_size": 16,
+          "steps": 125,
+          "lr": 5e-05,
+          "checkpoints": [
+            125
+          ],
+          "method": "select",
+          "objective": "sft",
+          "mixture": "hard",
+          "smoke": false,
+          "assignment_seed": 503,
+          "per_direction_template": 2
+        }
+      }
+    },
+    "benchmark": {
+      "dataset": "vikhyatk/CountBenchQA",
+      "revision": "76d600309e9d6147bd3713b4cd431518ac1206c8",
+      "file": "data/test-00000-of-00001.parquet",
+      "sha256": "a3345e936f1c78742038c906314fb440a5b8e206d66468a64d3cdb05d81190bd",
+      "size": 200,
+      "max_side": 672
+    },
+    "original_data_seed": 317,
+    "commit": "2c0d8729a2dd72b64ee44dc8fc9e6fff40df82c6"
+  },
+  "seconds": {
+    "clean": 117.67026936,
+    "verify": 116.38250686499998,
+    "hard": 84.88071374500001,
+    "agree": 86.38208815399997,
+    "select": 84.737099758
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "peak_allocated_gib": 23.17382287979126
+}

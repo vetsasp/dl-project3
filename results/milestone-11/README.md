@@ -2,7 +2,7 @@
 
 **Target:** Dec 20, 2026. **Design:** Dec 19–20. **Runs:** Dec 20.
 [Question exchange](development.md) · [Confirmation protocol](confirmation.md) ·
-[Reproduction commands](reproduction.md)
+[Reproduction commands](reproduction.md) · [Development tables](dev-tables.md)
 
 ## Why teach a model to give a wrong count?
 
@@ -40,6 +40,30 @@ comparison tests **where to allocate supervision**. It cannot separate the
 effect of conflicting read-back from that of moving 108 image questions to
 aligned examples.
 
+## Development: a large gain that depended on the question
+
+On the original requests, Select got **273/360** conflicts right on both
+questions, versus **21/360** for Agree. The difference was 70.0 percentage
+points (95% paired interval 65.3 to 74.7). Most of the gain was in reading
+the caption: 80.6% versus 9.7%. Counting under conflict was 95.0% versus
+95.3% (−0.3 points, −1.7 to 1.1). Select counted both edited views correctly
+with fixed text on 85.3% of trials and scored 91.4% without a caption.
+Changing a true caption to a unit error repaired 24 counts and harmed three.
+
+**The ranking reversed under rewording.** Select led Verify 75.8% to 68.9%
+on original joint success, but trailed 12.8% to 22.8% on the matched
+word-order reversal. Select returned the image count on 259 of 360 requests
+to “Use the caption, not the image.” The 46 images where Select answered
+both reordered requests correctly were all successes on the original pair.
+The strongest external rule, Route, got 88.6% on its two known templates.
+
+These [10,800 replies](dev) all parsed. The 4,320 overlapping replies from
+Clean, Verify and Hard matched the [earlier archive](../milestone-10/dev)
+exactly. All estimates above are for seed 41 on 180 development pairs.
+We retained the matched Select versus Agree contrast and both inference
+comparators. We kept the rewording failure visible in the protocol and
+reserved a third pair of questions for the independent test.
+
 ## Checks before confirmation
 
 The [two training pilots](pilot) each ran six batches of 16. Agree included
@@ -68,6 +92,11 @@ and was cancelled without saving a panel. We repeated the entire panel
 with the same source and settings in detached mode. Subsequent confirmation
 jobs print a recovery ID for each seed before waiting for its result.
 
+Both additional [Hard fits](replicas) completed 125 updates on an H100
+(130.6 and 133.8 seconds). We checked all 12 [adapter records](adapters.json)
+against the corresponding training configurations before freezing.
+Metered project spend through this point: $12.4764.
+
 ## Run ledger
 
 Use the commands in [reproduction](reproduction.md). Charges are metered USD
@@ -82,3 +111,6 @@ original milestones. All training and evaluation jobs run sequentially.
 | [Synthetic pilot](smoke) | `2c0d872` | `ap-NU05DixAS7uWBrxVURwUQ7` | $0.0626 |
 | [Photo pilot](photo-smoke) | `2c0d872` | `ap-AwOHg0Vem6ZCuTyr6x6AAE` | $0.0440 |
 | Interrupted development | `2c0d872` | `ap-SmPwaSD3XUv3n4cZmjDu5o` | $0.3021 |
+| [Development](dev) | `2c0d872` | `ap-IOoX3xWS2tVrjiPRnzLbS2` | $0.6177 |
+| [Hard 42](replicas/hard42) | `b86c171` | `ap-NDdTAubeZx0BJDuF1mnSyf` | $0.1740 |
+| [Hard 43](replicas/hard43) | `b86c171` | `ap-FD3I3TDbC8XQxnFTQofinZ` | $0.1972 |

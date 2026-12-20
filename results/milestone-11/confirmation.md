@@ -9,6 +9,11 @@ The [original counting results](../milestone-4/README.md) motivated the
 follow-up. The [development pairs](development.md) are separate from all
 estimates below.
 
+We committed the primary contrast and decision rule at `2c0d872` before
+development inference. After seeing [development](dev-tables.md), we
+retained them: Select improved original joint success but transferred
+poorly to the order reversal. Keep all planned comparisons and wordings.
+
 ## Hypothesis and decision rule
 
 **Primary contrast:** Select minus Agree in joint accuracy on the original

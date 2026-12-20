@@ -63,6 +63,8 @@ def confirm(split: str, seeds: str = "41,42,43", manifest: str = "", recover: st
     label = "photo-smoke" if pilot else split
     root = Path("runs") / f"confirmation-{label}-{source[:8]}-{time.time_ns()}"
     print(root, flush=True)
+    # Test has 8 prompts on 720 views rather than 6 on 360 for development.
+    synthetic = evaluate_source.with_options(timeout=2100) if split == "test" else evaluate_source
     for seed in selected:
         cfg = settings(split, seed, source, runs)
         if recover:
@@ -70,7 +72,7 @@ def confirm(split: str, seeds: str = "41,42,43", manifest: str = "", recover: st
         elif pilot or split == "public":
             call = measure_public.spawn(cfg, prepare.remote(cfg))
         else:
-            call = evaluate_source.spawn(cfg)
+            call = synthetic.spawn(cfg)
         print("Recovery ID", seed, call.object_id, flush=True)
         records, stats = call.get()
         if stats["config"] != cfg:
