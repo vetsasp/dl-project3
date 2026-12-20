@@ -109,7 +109,7 @@ intervention-smoke:
 	uv run modal run intervention_app.py::intervene --smoke
 
 intervention-train:
-	uv run modal run intervention_app.py::intervene --seed $(SEED) $(if $(ONLY),--only "$(ONLY)")
+	uv run modal run --detach intervention_app.py::intervene --seed $(SEED) $(if $(ONLY),--only "$(ONLY)")
 
 INTERVENTIONS ?= runs/interventions.json
 .PHONY: intervention-dev
@@ -147,7 +147,7 @@ source-train:
 SOURCES ?= runs/sources.json
 .PHONY: source-dev source-eval-smoke
 source-dev source-eval-smoke:
-	uv run modal run source_eval_app.py::source_panel --manifest "$(SOURCES)" --split $(if $(filter source-dev,$@),dev,smoke)
+	uv run modal run --detach source_eval_app.py::source_panel --manifest "$(SOURCES)" --split $(if $(filter source-dev,$@),dev,smoke)
 
 .PHONY: hard-replicas
 hard-replicas:
@@ -160,7 +160,7 @@ photo-smoke:
 
 SEEDS ?= 41,42,43
 confirm:
-	uv run modal run confirmation_app.py::confirm --split "$(SPLIT)" --seeds "$(SEEDS)" $(if $(REPLICA_MANIFEST),--manifest "$(REPLICA_MANIFEST)")
+	uv run modal run --detach confirmation_app.py::confirm --split "$(SPLIT)" --seeds "$(SEEDS)" $(if $(REPLICA_MANIFEST),--manifest "$(REPLICA_MANIFEST)") $(if $(RECOVER),--recover "$(RECOVER)")
 
 .PHONY: verify-source-dev verify-sources
 verify-source-dev:

@@ -64,6 +64,9 @@ The recorded evaluation uses the default manifest
 `results/milestone-11/adapters.json`. Each invocation produces a timestamped
 directory with a subdirectory per seed. `SEEDS=42,43` resumes a run missing
 those two seeds. Keep raw replies and configuration files for every seed.
+If the client disconnects, use the printed recovery ID to fetch the
+existing call, e.g. `make confirm SPLIT=test SEEDS=41 RECOVER=fc-...`
+with the same manifest. The runner checks the returned configuration.
 Use the same trained weights on all splits. Never choose a checkpoint or
 adjust the prompts based on this evaluation.
 
