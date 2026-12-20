@@ -5,6 +5,15 @@ and run all commands from the repository root. The analysis uses saved
 responses. Costly model runs require a configured compute workspace, the
 pinned weights, and persistent storage for adapters. Use one GPU at a time.
 
+From the analysis checkout with the archived results, regenerate the
+training manifest, verify the pilots, rebuild both sets of tables and
+draw the summary plot locally:
+
+```sh
+make verify-sources
+uv run scripts/plot_sources.py
+```
+
 ## Development and fitting
 
 For a new set of training runs, first reproduce the [counting](../milestone-4/protocol.md#reproduction)
@@ -68,5 +77,5 @@ The script checks the digest before loading data. Run from the analysis
 checkout containing the archived results:
 
 ```sh
-uv run --with pyarrow python scripts/audit_photos.py results/milestone-11/public/41 --freeze "$(git rev-parse 'milestone-11-freeze^{commit}')" --parquet /path/to/benchmark.parquet
+uv run --with pyarrow==21.0.0 python scripts/audit_photos.py results/milestone-11/public/41 --freeze "$(git rev-parse 'milestone-11-freeze^{commit}')" --parquet /path/to/benchmark.parquet
 ```

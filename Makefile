@@ -5,6 +5,7 @@ M4 := results/milestone-4
 M8 := results/milestone-8
 M9 := results/milestone-9
 M10 := results/milestone-10
+M11 := results/milestone-11
 PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 # Keep the original experiment guard while allowing new, isolated modules.
 NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
@@ -160,3 +161,19 @@ photo-smoke:
 SEEDS ?= 41,42,43
 confirm:
 	uv run modal run confirmation_app.py::confirm --split "$(SPLIT)" --seeds "$(SEEDS)" $(if $(REPLICA_MANIFEST),--manifest "$(REPLICA_MANIFEST)")
+
+.PHONY: verify-source-dev verify-sources
+verify-source-dev:
+	mkdir -p runs
+	uv run python scripts/audit_source_training.py $(M11)/pilot --smoke
+	uv run python scripts/source_manifest.py --out runs/verify-sources.json
+	cmp runs/verify-sources.json $(M11)/adapters.json
+	uv run python scripts/audit_source_panel.py $(M11)/smoke --split smoke
+	uv run python scripts/audit_photos.py $(M11)/photo-smoke
+	uv run python scripts/audit_source_panel.py $(M11)/dev
+	uv run python scripts/source_report.py > runs/source-dev.md
+	cmp runs/source-dev.md $(M11)/dev-tables.md
+
+verify-sources: verify-source-dev
+	uv run python scripts/confirmation_report.py > runs/confirmation.md
+	cmp runs/confirmation.md $(M11)/tables.md
