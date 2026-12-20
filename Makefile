@@ -9,7 +9,8 @@ PANELS := $(addprefix $(M4)/,dev test ood_count ood_style)
 # Keep the original experiment guard while allowing new, isolated modules.
 NEW_STUDIES := ':(exclude)src/seeing/conflict' ':(exclude)configs/conflict.toml' \
                ':(exclude)src/seeing/interventions' ':(exclude)configs/interventions.toml' \
-               ':(exclude)src/seeing/scaffolds' ':(exclude)configs/scaffolds.toml'
+               ':(exclude)src/seeing/scaffolds' ':(exclude)configs/scaffolds.toml' \
+               ':(exclude)src/seeing/source' ':(exclude)configs/source.toml'
 
 setup:
 	uv sync --locked
@@ -133,3 +134,10 @@ verify-scaffolds:
 	uv run python scripts/audit_scaffolds.py $(M10)/dev
 	uv run python scripts/scaffold_report.py > runs/scaffold-tables.md
 	cmp runs/scaffold-tables.md $(M10)/tables.md
+
+.PHONY: source-smoke source-train
+source-smoke:
+	uv run modal run source_app.py::source_train --smoke
+
+source-train:
+	uv run modal run source_app.py::source_train --seeds "$(SEED)" $(if $(ONLY),--only "$(ONLY)")

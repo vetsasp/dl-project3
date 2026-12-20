@@ -1,0 +1,5 @@
+assignment_seed = 503
+per_direction_template = 2
+smoke_batches = 6
+seeds = [41, 42, 43]
+arms = ["agree", "select"]
