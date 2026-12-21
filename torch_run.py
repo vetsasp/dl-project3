@@ -19,7 +19,7 @@ import subprocess
 import time
 from pathlib import Path
 
-TRACKED = ["src", "configs", "torch_run.py"]
+TRACKED = ["src", "configs", "milestone13", "torch_run.py"]
 
 
 def save(path, stats, records):
@@ -166,6 +166,60 @@ def hard_train(args):
         print(run, stats["training_s"], stats["updates"], flush=True)
 
 
+def wording_train(args):
+    import torch
+
+    from milestone13.fit import fit
+    from milestone13.recipes import recipe
+
+    source = revision()
+    root_dir = adapters()
+    for seed in map(int, args.seeds.split(",")):
+        for arm in args.arms.split(","):
+            torch.cuda.reset_peak_memory_stats()
+            cfg = {**recipe(arm, seed, args.smoke), "commit": source}
+            stage = "smoke-" if args.smoke else ""
+            run = f"wording-{stage}{arm}{seed}-{source[:8]}-{time.time_ns()}"
+            logs, stats = fit(cfg, root_dir / run)
+            stats.update(host())
+            save(root_dir / run, stats, {"steps": logs})
+            save(Path("runs") / run, stats, {"steps": logs})
+            print(run, round(stats["training_s"], 1), stats["updates"], flush=True)
+
+
+def wording_panel(args):
+    import gc
+
+    import torch
+
+    from milestone13.evaluate import study
+    from milestone13.recipes import recipe
+    from milestone13.settings import study as load_study
+    from seeing.source.schedule import settings
+
+    source = revision()
+    adapters()
+    runs = json.loads(Path(args.manifest).read_text())
+    seed = args.seed
+    cfg = settings(args.split, seed, source, runs)
+    for arm in load_study()["arms"]:
+        if f"{arm}{seed}" in runs:
+            cfg["adapters"][arm] = {"run": runs[f"{arm}{seed}"], "recipe": recipe(arm, seed)}
+    wanted = (
+        args.policies.split(",") if args.policies else load_study()["evaluation"]["dev_policies"]
+    )
+    base = {"verify": "clean", "select_verify": "select"}
+    cfg["policies"] = [p for p in wanted if base.get(p, p) in cfg["adapters"]]
+    print("policies", cfg["policies"], flush=True)
+    gc.collect()
+    torch.cuda.reset_peak_memory_stats()
+    rows, stats = study(cfg)
+    stats.update(host())
+    path = Path("runs") / f"wording-{args.split}-{source[:8]}-{time.time_ns()}"
+    save(path, stats, rows)
+    print(path, stats["gpu"], round(stats["peak_allocated_gib"], 1), flush=True)
+
+
 def manifest(args):
     """Newest finished adapter per policy and seed, in the shape schedule.settings reads.
 
@@ -175,6 +229,8 @@ def manifest(args):
     root = Path(os.environ.get("SEEING_ADAPTERS", str(default)))
     prefixes = {"clean": "sft{s}-", "hard": "caption-sft_hard-{s}-"}
     prefixes.update({arm: f"source-{arm}{{s}}-" for arm in ("agree", "select")})
+    for arm in ("select12", "select48", "gselect48", "select48x3"):
+        prefixes[arm] = f"wording-{arm}{{s}}-"
     found = {}
     for seed in (41, 42, 43):
         for key, pattern in prefixes.items():
@@ -209,6 +265,17 @@ def main():
     hard = sub.add_parser("hard-train")
     hard.add_argument("--seeds", default="41")
     hard.set_defaults(run=hard_train)
+    wtrain = sub.add_parser("wording-train")
+    wtrain.add_argument("--arms", default="select12,select48,gselect48")
+    wtrain.add_argument("--seeds", default="41")
+    wtrain.add_argument("--smoke", action="store_true")
+    wtrain.set_defaults(run=wording_train)
+    wpanel = sub.add_parser("wording-panel")
+    wpanel.add_argument("--manifest", required=True)
+    wpanel.add_argument("--split", default="dev")
+    wpanel.add_argument("--seed", type=int, default=41)
+    wpanel.add_argument("--policies", default="")
+    wpanel.set_defaults(run=wording_panel)
     listing = sub.add_parser("manifest")
     listing.add_argument("--out", default="runs/torch-sources.json")
     listing.set_defaults(run=manifest)

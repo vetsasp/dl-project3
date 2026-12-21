@@ -14,3 +14,6 @@ __pycache__/
 *.safetensors
 *.pt
 /report/build/
+
+# Sealed test wordings stay local until the milestone-13 freeze; only the hash is committed.
+milestone13/sealed_wordings.json

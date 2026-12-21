@@ -1,0 +1,22 @@
+# Milestone 13. Arms reuse Select's rows, order, adapter and optimizer settings.
+seeds = [41, 42, 43]
+
+[arms.select12]
+objective = "sft"
+wordings = "frames"
+
+[arms.select48]
+objective = "sft"
+wordings = "full"
+
+[arms.gselect48]
+objective = "grpo"
+wordings = "full"
+
+[arms.select48x3]
+objective = "sft"
+wordings = "full"
+per_direction_template = 6
+
+[evaluation]
+dev_policies = ["clean", "verify", "select", "select_verify", "select12", "select48", "gselect48"]
