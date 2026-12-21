@@ -1,18 +1,71 @@
-\subhead{References}
-{\small\setlength{\parskip}{2.5pt}
-\newcommand{\entry}[2]{\par\hangindent=1.8em\makebox[1.8em][l]{\textsf{[#1]}}#2}
-\entry{1}{Y. Goyal et al. Making the V in VQA Matter: Elevating the Role of Image Understanding in Visual Question Answering. CVPR, 2017. \arx{1612.00837}.}
-\entry{2}{S. Sengupta et al. Can Vision-Language Models Count? A Synthetic Benchmark and Analysis of Attention-Based Interventions. 2025. \arx{2511.17722}.}
-\entry{3}{P. Pezeshkpour et al. \href{https://aclanthology.org/2025.findings-emnlp.1351/}{Mixed Signals: Decoding VLMs' Reasoning and Underlying Bias in Vision-Language Conflict}. Findings of EMNLP, 2025.}
-\entry{4}{H. Xiong et al. \href{https://openaccess.thecvf.com/content_ICCV_2019/html/Xiong_From_Open_Set_to_Closed_Set_Counting_Objects_by_Spatial_ICCV_2019_paper.html}{From Open Set to Closed Set: Counting Objects by Spatial Divide-and-Conquer}. ICCV, 2019.}
-\entry{5}{H. Tan et al. \href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/08d70284b013c03ba89cd2b642bc864b-Abstract-Conference.html}{Reason-RFT: Reinforcement Fine-Tuning for Visual Reasoning of Vision Language Models}. NeurIPS, 2025.}
-\entry{6}{Z. Wang et al. CrowdVLM-R1: Expanding R1 Ability to Vision Language Model for Crowd Counting using Fuzzy Group Relative Policy Reward. 2025. \arx{2504.03724}.}
-\entry{7}{S. Bai et al. Qwen2.5-VL Technical Report. 2025. \arx{2502.13923}.}
-\entry{8}{E. J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR, 2022. \arx{2106.09685}.}
-\entry{9}{Z. Shao et al. DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. 2024. \arx{2402.03300}.}
-\entry{10}{R. Paiss et al. Teaching CLIP to Count to Ten. ICCV, 2023. \arx{2302.12066}.}
-\entry{11}{L. Beyer et al. PaliGemma: A Versatile 3B VLM for Transfer. 2024. \arx{2407.07726}. \href{https://huggingface.co/datasets/vikhyatk/CountBenchQA}{CountBenchQA mirror}.}
-\entry{12}{S. Leng et al. Mitigating Object Hallucinations in Large Vision-Language Models through Visual Contrastive Decoding. CVPR, 2024. \arx{2311.16922}. \href{https://github.com/DAMO-NLP-SG/VCD}{Reference implementation}.}
-\entry{13}{W. Rudman et al. \href{https://aclanthology.org/2026.acl-long.1941/}{Mechanisms of Prompt-Induced Hallucination in Vision--Language Models}. ACL, 2026.}
-\entry{14}{M. Dassen et al. Grounding on Request: Learning Modality Control in Vision-Language Models. Preprint, 2026. \arx{2610.33841}.}
-\par}
+{\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{goyal}
+Y. Goyal et al., ``Making the V in VQA matter: Elevating the role of image
+understanding in visual question answering,'' in \emph{CVPR}, 2017.
+\arx{1612.00837}.
+
+\bibitem{sengupta}
+S. Sengupta et al., ``Can vision-language models count? A synthetic
+benchmark and analysis of attention-based interventions,'' 2025.
+\arx{2511.17722}.
+
+\bibitem{mixed}
+P. Pezeshkpour et al.,
+``\href{https://aclanthology.org/2025.findings-emnlp.1351/}{Mixed signals:
+Decoding VLMs' reasoning and underlying bias in vision-language conflict},''
+in \emph{Findings of EMNLP}, 2025.
+
+\bibitem{rudman}
+W. Rudman et al.,
+``\href{https://aclanthology.org/2026.acl-long.1941/}{Mechanisms of
+prompt-induced hallucination in vision--language models},'' in \emph{ACL}, 2026.
+
+% Balance the two columns on the references page.
+\newpage
+\bibitem{dassen}
+M. Dassen et al., ``Grounding on request: Learning modality control
+in vision-language models,'' preprint, 2026. \arx{2610.33841}.
+
+\bibitem{qwen}
+S. Bai et al., ``Qwen2.5-VL technical report,'' 2025. \arx{2502.13923}.
+
+\bibitem{lora}
+E. J. Hu et al., ``LoRA: Low-rank adaptation of large language models,''
+in \emph{ICLR}, 2022. \arx{2106.09685}.
+
+\bibitem{grpo}
+Z. Shao et al., ``DeepSeekMath: Pushing the limits of mathematical
+reasoning in open language models,'' 2024. \arx{2402.03300}.
+
+\bibitem{reason}
+H. Tan et al.,
+``\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/08d70284b013c03ba89cd2b642bc864b-Abstract-Conference.html}{Reason-RFT:
+Reinforcement fine-tuning for visual reasoning of vision language models},''
+in \emph{NeurIPS}, 2025.
+
+\bibitem{crowd}
+Z. Wang et al., ``CrowdVLM-R1: Expanding R1 ability to vision language
+model for crowd counting using fuzzy group relative policy reward,'' 2025.
+\arx{2504.03724}.
+
+\bibitem{tiling}
+H. Xiong et al.,
+``\href{https://openaccess.thecvf.com/content_ICCV_2019/html/Xiong_From_Open_Set_to_Closed_Set_Counting_Objects_by_Spatial_ICCV_2019_paper.html}{From open set
+to closed set: Counting objects by spatial divide-and-conquer},'' in \emph{ICCV}, 2019.
+
+\bibitem{vcd}
+S. Leng et al., ``Mitigating object hallucinations in large vision-language
+models through visual contrastive decoding,'' in \emph{CVPR}, 2024.
+\arx{2311.16922}. \href{https://github.com/DAMO-NLP-SG/VCD}{Reference implementation}.
+
+\bibitem{countbench}
+R. Paiss et al., ``Teaching CLIP to count to ten,'' in \emph{ICCV}, 2023.
+\arx{2302.12066}.
+
+\bibitem{paligemma}
+L. Beyer et al., ``PaliGemma: A versatile 3B VLM for transfer,'' 2024.
+\arx{2407.07726}.
+\href{https://huggingface.co/datasets/vikhyatk/CountBenchQA}{CountBenchQA mirror}.
+\end{thebibliography}
+}

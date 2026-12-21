@@ -93,10 +93,10 @@ def confirmation(freeze):
         for s in (p.before, p.after)
     ]
     print("Select: image answers to Fresh read-back", sum(fresh), "of", len(fresh))
-    original, wordings = [], []
+    rows = []
     for method, name in POLICIES.items():
         counts = [name]
-        wording = [name]
+        wording = []
         for key in (*METRICS, "swap_joint", "fresh_joint", "all_six"):
             if method == "route" and key not in METRICS:
                 wording.append("---")
@@ -107,10 +107,8 @@ def confirmation(freeze):
                 wording.extend(map(percent, scores))
                 cell = rf"${cell}\pm{percent(stdev(scores))}$"
             (counts if key in METRICS else wording).append(cell)
-        original.append(counts)
-        wordings.append(wording)
-    tex("confirmed", original)
-    tex("wordings", wordings)
+        rows.append(counts + wording)
+    tex("confirmed", rows)
 
 
 def shifts(freeze):

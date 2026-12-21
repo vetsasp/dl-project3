@@ -1,21 +1,23 @@
-\heading{1}{How we measured visual evidence}
+\section{Experimental Setup}
 Counting lets us change the picture, the claim or the question one at a time. We use the size of a count error as a proxy for plausibility. We froze the original training comparison and the subsequent source-selection test separately. All 4,458 synthetic images had distinct RGB arrays. Counting connected components independently verified the labels.
 
-\subhead{Scenes, instructions and controls}
+\subsection{Scenes, Instructions and Controls}
 With Pillow we drew nonoverlapping circles, squares and triangles in four colors on white $504\times504$ images. Radii ranged from 14 to 31 pixels, with at least four pixels between bounding boxes. The original splits (seed 317) balanced counts 1--10: 2,000 training, 200 development and 500 test images. Two more sets had 150 images each: 11--15 objects, or diamonds in two new colors. We kept 20 smoke images for debugging.
 
 The question was ``How many shapes are in this image? Reply with a single integer.'' We optionally prefixed ``Caption: The image contains $c$ shapes.'' A true caption tests agreement. For the original conflicts, random cycles through the count range assigned a different number to every scene while balancing the claimed counts. We also replaced images with white, omitted them or shuffled them without fixed points, retaining the original labels. A constant in-range answer scores 10\% on the main split.
 
-\subhead{Matched training, different computation}
-We used Qwen2.5-VL-3B-Instruct [7] in bfloat16. Rank-8 LoRA [8] modified only language attention query and value projections ($\alpha=16$, no dropout, 1,843,200 trainable parameters). All other weights, including vision, stayed frozen. For each seed (41--43), methods saw the same training scenes in the same order. We used one pass, 125 batches of 16, AdamW with no weight decay, constant learning rate and gradient norm clipping at 1.
+\subsection{Matched Training, Different Computation}
+We used Qwen2.5-VL-3B-Instruct~\cite{qwen} in bfloat16. Rank-8 LoRA~\cite{lora} modified only language attention query and value projections ($\alpha=16$, no dropout, 1,843,200 trainable parameters). All other weights, including vision, stayed frozen. For each seed (41--43), methods saw the same training scenes in the same order. We used one pass, 125 batches of 16, AdamW with no weight decay, constant learning rate and gradient norm clipping at 1.
 
-\lead{Supervised fine-tuning (SFT)} minimized answer-token cross-entropy including the stop token, excluding prompts. \lead{Group relative policy optimization (GRPO)} [9] sampled eight replies per image from the full vocabulary at temperature 1, up to eight tokens each, without a repetition penalty. For binary exact-match reward $r_j$, we set $a_j=(r_j-\bar r)/(s_r+10^{-4})$ using the group's sample standard deviation. The per-image ascent direction was
+Supervised fine-tuning (SFT) minimized answer-token cross-entropy including the stop token, excluding prompts. Group relative policy optimization (GRPO)~\cite{grpo} sampled eight replies per image from the full vocabulary at temperature 1, up to eight tokens each, without a repetition penalty. For binary exact-match reward $r_j$, we set $a_j=(r_j-\bar r)/(s_r+10^{-4})$ using the group's sample standard deviation. The per-image ascent direction was
 \[
  \frac{1}{8}\sum_{j=1}^{8}\frac{a_j}{T_j}
  \sum_{t=1}^{T_j}\nabla_\theta\log\pi_\theta(y_{jt}\mid x,y_{j,<t}).
 \]
-Here $x$ is the input and $T_j$ includes the first stop token, excluding padding. One update per fresh batch makes the initial policy ratio one and clipping inactive. We used no replay or KL penalty. Constant rewards give zero advantage; we skipped batches with no variation.
+Here $x$ is the input and $T_j$ counts tokens through the first stop or the length cap, excluding padding. With one update per fresh batch, the policy ratio is one and ratio clipping is inactive. We used no replay or KL penalty. We skipped batches where every group had zero reward variance.
 
-\lead{Numerical check.} We shared a differentiable prompt cache across replies. On 32 sampled sequences a full-prefix gradient replay missed our bfloat16 tolerance (16.47\% relative error vs.\ 10\% allowed; cosine 0.986 vs.\ 0.99 required). On the same tokens in FP32 the error was 0.00079\%. Both bfloat16 paths differed similarly from FP32; training trajectories could differ.
+\paragraph{Numerical check.}
+We shared a differentiable prompt cache across replies. On 32 sampled sequences a full-prefix gradient replay missed our bfloat16 tolerance (16.47\% relative error vs.\ 10\% allowed; cosine 0.986 vs.\ 0.99 required). On the same tokens in FP32 the error was 0.00079\%. Both bfloat16 paths differed similarly from FP32; training trajectories could differ.
 
-\lead{Evaluation.} We used lmms-eval for the initial study and the same Transformers backend directly for paired probes. Greedy decoding kept the checkpoint's 1.05 repetition penalty and an eight-token cap. Only an unsigned integer with optional whitespace and final period passed; malformed responses were errors.
+\paragraph{Evaluation.}
+We used lmms-eval for the initial study and the same Transformers backend directly for paired probes. Greedy decoding kept the checkpoint's 1.05 repetition penalty and an eight-token cap. Only an unsigned integer with optional whitespace and final period passed; malformed responses were errors.

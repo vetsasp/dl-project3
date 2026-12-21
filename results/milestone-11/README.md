@@ -10,7 +10,7 @@ accuracy from 5.1% to 77.8% on the original requests.** This held for all
 three seeds on new pictures. It did not generalize reliably: joint accuracy
 was 18.1% on questions reserved for the test and 9.4% on larger counts.
 
-![Image, read-back and joint accuracy on fresh shapes and photographs](transfer.png)
+![Image, read-back and joint accuracy on fresh shapes and CountBenchQA](transfer.png)
 
 ## Frozen confirmation
 
@@ -55,12 +55,14 @@ points (+57.2 to +67.4), yet its counts were more accurate under false
 captions (79.6%) than true ones (59.1%). On [11–15 objects](count) Select
 trailed Agree by 20.0 points (−24.0 to −16.2) and returned the caption on
 both requests 86.5% of the time. Count, density and digit lengths change
-together. On [120 distinct photographs](public) Select gained 6.9 points
+together. On [120 distinct CountBenchQA images](public) Select gained 6.9 points
 over Agree (+0.8 to +13.3) but just 3.6 over Verify (−1.9 to +9.4).
-The photos also change the questions and caption format. Use the order
+The benchmark also changes the questions and caption format. Use the order
 reversal results as the closer wording comparison. We verified the item
-metadata of every fit against the pinned Parquet file. We cannot exclude
-exposure during pretraining.
+metadata of every fit against the pinned Parquet file. A later
+[image review](../milestone-14/README.md#countbenchqa-image-review) found
+mixed media and a placeholder in this sample. The frozen scores include
+all 120 rows. We cannot exclude exposure during pretraining.
 
 ## Why teach a model to give a wrong count?
 
@@ -134,7 +136,7 @@ and numbers, and checks batch order, updates and loss comparisons.
 
 The [pixel audit](../../scripts/audit_edits.py) found 4,458 distinct synthetic
 RGB arrays across all studies. Every paired edit added one connected region
-and preserved the existing foreground. The [photo sampler](../../src/seeing/source/public.py)
+and preserved the existing foreground. The [benchmark sampler](../../src/seeing/source/public.py)
 excludes all 200 earlier public questions and the corresponding 199 unique
 rendered images. Its integration pilot uses eight of those earlier questions.
 

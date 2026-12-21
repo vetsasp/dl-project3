@@ -2,7 +2,7 @@
 
 **Can a small vision-language model resist a misleading caption when counting, yet report the caption when asked?** We compare training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
 
-[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-12/README.md) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
+[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-14/README.md) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
 
 **On 720 fresh images, moving 108 caption questions onto conflicting examples
 raised joint accuracy from 5.1% to 77.8%.** We asked for the image count and
@@ -14,7 +14,7 @@ stripping the caption for known image questions reached 87.1%.
 
 **The improvement depended on how we asked.** With questions reserved for
 testing, joint accuracy fell to 18.1%. It was 74.6% on new shapes and colors,
-9.4% on larger counts and 19.2% on photos.
+9.4% on larger counts and 19.2% on CountBenchQA.
 
 [Matched training and transfer](results/milestone-11/README.md) ·
 [Frozen protocol](results/milestone-11/confirmation.md) ·
@@ -136,8 +136,10 @@ The follow-up uses separate one-object edits (data seed 823): 9 smoke,
 We keep both views together for resampling. On conflicting inputs we
 score whether the model answers *both* the counting and read-back requests
 correctly. A second measure fixes the text and requires both image counts
-correct across the edit. A public panel adds 120 photographs disjoint
-from the original 200 CountBenchQA questions.
+correct across the edit. A second CountBenchQA sample adds 120 distinct
+images after excluding the first 200 rows and their 199 distinct images.
+Both samples include [missing-image placeholders](results/milestone-14/README.md#countbenchqa-image-review).
+We scored all sampled rows against the benchmark labels.
 
 We focus on counting: a constant question makes the image-free baseline measurable
 and lets us check labels independently. An in-range constant guess scores 10% on the
@@ -220,11 +222,12 @@ uv run scripts/plot_panel.py    # regenerate the held-out figure
 using [figures.py](report/figures.py) and [evidence.py](report/evidence.py), then
 compiles [main.tex](report/main.tex) into `report/seeing-or-guessing.pdf`. Run from
 the repo root with uv, Make and a TeX Live installation containing
-`latexmk`, pdfLaTeX, TeX Gyre, Palatino,
-`microtype`, `booktabs`, `fancyhdr` and `hyperref`. The script declares its Pillow
-and Matplotlib versions inline. `make -s review` regenerates the
+`latexmk`, pdfLaTeX, the PSNFSS fonts (`times`, `helvet`, `courier`), `graphicx`,
+`caption`, `booktabs`, `amsmath`, `xcolor` and `microtype`. The two-column
+[AAAI 2026 template](report/aaai2026.sty) is included. The script declares its
+Pillow and Matplotlib versions inline. `make -s review` regenerates the
 [exploratory tables](results/milestone-7/tables.md). The
-[report notes](results/milestone-12/README.md) link each page to its evidence.
+[report notes](results/milestone-14/README.md) link each page to its evidence.
 
 ## Original December 2026 schedule
 
