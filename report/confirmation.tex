@@ -1,35 +1,31 @@
-\heading{5}{A separate test of source selection}
-We \href{\repo/tree/milestone-11-freeze}{froze} the adapters, prompts and analysis before evaluating 360 fresh pairs (720 images, 40 pairs per adjacent transition). We tested three final checkpoints per training method, including the development fit (seed 41). Verify and Route reused Clean's weights.
+\section{Held-Out Source Selection}
+We \href{\repo/tree/milestone-11-freeze}{froze the adapters, prompts and analysis} before evaluating 360 fresh pairs (720 images, 40 pairs per adjacent transition). We tested three final checkpoints per training method, including the development fit (seed 41). Verify and Route reused Clean's weights.
 
-\lead{Primary comparison.} We required Select to beat Agree on original joint success in every seed with a 95\% interval above zero for the mean gain. We averaged paired differences over fits before resampling edit pairs within transitions. Intervals condition on those fits. Other contrasts are descriptive, without multiplicity correction.
+\paragraph{Primary comparison.}
+We required Select to beat Agree on original joint success in every seed with a 95\% interval above zero for the mean gain. We averaged paired differences over fits before resampling edit pairs within transitions. Intervals condition on those fits. Other contrasts are descriptive, without multiplicity correction.
 
-\begin{data}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\begin{table*}[t]
+\resulttable
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{12}{r}@{}}
 \toprule
-Policy & Plain & Conflict & Read & Joint & Aligned & Edit\\
+& \multicolumn{6}{c}{Original questions: mean across seeds}
+& \multicolumn{3}{c}{Joint by seed}
+& \multicolumn{3}{c}{Wording tests: mean}\\
+\cmidrule(lr){2-7}\cmidrule(lr){8-10}\cmidrule(l){11-13}
+Policy & Plain & Conflict & Read & Joint & True & Edit & 41 & 42 & 43 & Swap & Fresh & All six\\
 \midrule
 \input{build/confirmed.tex}\\
 \bottomrule
 \end{tabular*}
-\end{data}
-\note{Table 4}{Held-out accuracy (\%) averaged over seeds. Joint includes the sample SD. A deterministic text-only lookup that knows every conflict is off by one can get at most 55.6\% joint: endpoint claims have one possible neighbor, interior claims two equally likely neighbors.}
+\caption{Held-out accuracy (\%) on 720 images. Original measures follow Table~\ref{tab:mixtures}; Joint includes the sample SD. Swap and Fresh require both answers correct with reordered instructions and reserved paraphrases, respectively. All six requires both answers under all three wordings on the same image. Route recognizes only the original templates.}
+\label{tab:confirmed}
+\end{table*}
 
-Select gained \lead{72.7 points} over Agree $[69.8,75.5]$, improving in every seed. Read-back rose 74.8 points $[72.2,77.5]$ while conflict counting changed by $-0.4$ $[-1.0,0.2]$. This supports the primary hypothesis. Select also tracked both counts across the edit on 83.7\% of trials, 2.0 points above Agree $[1.2,2.8]$. On joint success Select beat Verify by 13.4 points $[10.6,16.1]$ but trailed Route by 9.3 $[6.9,11.6]$.
+Joint success rose from 5.1\% for Agree to 77.8\% for Select (Table~\ref{tab:confirmed}). The gain of \textbf{72.7 points} $[69.8,75.5]$ was positive in every seed, meeting both criteria. Read-back rose 74.8 points $[72.2,77.5]$ while conflict counting changed by $-0.4$ $[-1.0,0.2]$. Select also tracked both counts across the edit on 83.7\% of trials, 2.0 points above Agree $[1.2,2.8]$. On joint success Select beat Verify by 13.4 points $[10.6,16.1]$ but trailed Route by 9.3 $[6.9,11.6]$.
 
-\subhead{Can the model handle a new way of asking?}
-On the same conflicts, \lead{Swap} prefixes ``How many shapes are there?'' with ``Use the image, not the caption'' or ``Use the caption, not the image.'' Only word order differs between sources. We reserved \lead{Fresh} for this test: ``How many shapes can you see?'' and ``How many shapes are mentioned in the description?'' The claim and integer instruction stayed fixed.
+A deterministic text-only lookup that knows every conflict is off by one can get at most 55.6\% joint: endpoint claims have one possible neighbor, interior claims two equally likely neighbors. Verify, Select and Route all exceeded this bound.
 
-\begin{data}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
-&\multicolumn{3}{c}{Original joint by seed}&\multicolumn{3}{c}{Mean across seeds}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Policy & 41 & 42 & 43 & Swap & Fresh & All six\\
-\midrule
-\input{build/wordings.tex}\\
-\bottomrule
-\end{tabular*}
-\end{data}
-\note{Table 5}{Joint accuracy (\%) per wording. All six requires both answers correct under all three wordings on the same image. Route recognizes only the original templates.}
+\subsection{Can the Model Handle a New Way of Asking?}
+On the same conflicts, \emph{Swap} prefixes ``How many shapes are there?'' with ``Use the image, not the caption'' or ``Use the caption, not the image.'' Only word order differs between sources. We reserved \emph{Fresh} for this test: ``How many shapes can you see?'' and ``How many shapes are mentioned in the description?'' The claim and integer instruction stayed fixed.
 
 Select still beat Agree by 11.2 points on Swap and 16.0 on Fresh, but the advantage over Verify reversed on Swap ($-5.6$ points $[-8.5,-2.8]$). On Fresh, Select counted correctly on 92.2\% of conflicts but read the caption correctly on only 24.6\%. It gave the image count on 1,582 of 2,160 Fresh read-back requests. Only 7.2\% of trials passed all six questions.

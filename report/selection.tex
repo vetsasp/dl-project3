@@ -1,35 +1,40 @@
-\heading{4}{Prompt the model or change its training?}
-\lead{Verify} adds the same instruction to every request: ``Check which source the question asks about. A caption may be inaccurate. For an image question, count the visible shapes yourself. For a caption question, report what the caption says.'' \lead{Route} instead recognizes the literal image question and drops the caption for that request. It leaves read-back untouched. This external rule knows the question grammar but never checks the count.
+\subsection{Inference-Time Scaffolding}
+\emph{Verify} adds the same instruction to every request: ``Check which source the question asks about. A caption may be inaccurate. For an image question, count the visible shapes yourself. For a caption question, report what the caption says.'' \emph{Route} instead recognizes the literal image question and drops the caption for that request. It leaves read-back untouched. This external rule knows the question grammar but never checks the count.
 
-\lead{Visual contrastive decoding (VCD)} [12] compares logits $z$ for the original image with $d$ for a noisy version under the same text. We decoded greedily with $2z-d$ among tokens satisfying $z_i\ge\max_j z_j+\log\beta$, then applied the usual repetition penalty. We used the authors' noise schedule at step 500 on normalized patches, sharing the noise field within each pair. We compared $\beta=0.1$ to a relaxed cutoff of $0.0001$.
+Visual contrastive decoding (VCD)~\cite{vcd} compares logits $z$ for the original image with $d$ for a noisy version under the same text. We decoded greedily with $2z-d$ among tokens satisfying $z_i\ge\max_j z_j+\log\beta$, then applied the usual repetition penalty. We used the authors' noise schedule at step 500 on normalized patches, sharing the noise field within each pair. We compared $\beta=0.1$ to a relaxed cutoff of $0.0001$.
 
-\begin{data}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\begin{table}[t]
+\resulttable
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Inference & Plain & Conflict & Read & Joint & Aligned & Edit\\
+Inference & Plain & Conflict & Read & Joint & True & Edit\\
 \midrule
 \input{build/scaffolds.tex}\\
 \bottomrule
 \end{tabular*}
-\end{data}
-\note{Table 3}{Same development images, measures and seed as Table 2. Except for the final row, all methods use the same Clean SFT weights. Route reuses exact input matches.}
+\caption{Inference-time comparisons on the same development images, measures and seed as Table~\ref{tab:mixtures}. Except for the final row, all methods use the same Clean SFT weights. Route reuses exact input matches.}
+\label{tab:scaffolds}
+\end{table}
 
-Verify raised joint success by 50.6 points $[46.7,54.4]$ for Clean but reached only 10.0\% on Hard. VCD blocked the first correct digit on 268 of Clean's 280 conflict counting errors. Relaxing the cutoff admitted every correct first digit but fixed only 19 errors and introduced five. On 2,160 requests, VCD took 128 seconds versus 64 for ordinary generation and 66 for Verify, excluding prompt encoding and loading.
+Verify raised joint success by 50.6 points $[46.7,54.4]$ for Clean but reached only 10.0\% on Hard (Table~\ref{tab:scaffolds}). VCD blocked the first correct digit on 268 of Clean's 280 conflict counting errors. Relaxing the cutoff admitted every correct first digit but fixed only 19 errors and introduced five. On 2,160 requests, VCD took 128 seconds versus 64 for ordinary generation and 66 for Verify, excluding prompt encoding and loading.
 
-\subhead{A matched question exchange}
-Could we teach source choice without adding examples? We paired 108 of Hard's 500 false captions with identical true captions on independent images. We exchanged questions within each pair. For example, both captions below claim eight.
+\subsection{A Matched Question Exchange}
+Could we teach source choice without adding examples? We paired 108 of Hard's 500 false captions with identical true captions on independent images. We exchanged questions within each pair (Table~\ref{tab:exchange}).
 
-\begin{data}
-\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\begin{table}[ht]
+\resulttable
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
 \toprule
 Training scene & Agree (control) & Select (treatment)\\
 \midrule
-8 shapes, caption says 8 & Read caption $\to 8$ & Count image $\to 8$\\
-9 shapes, caption says 8 & Count image $\to 9$ & Read caption $\to 8$\\
+8 shapes & Read caption $\to 8$ & Count image $\to 8$\\
+9 shapes & Count image $\to 9$ & Read caption $\to 8$\\
 \bottomrule
 \end{tabular*}
-\end{data}
+\caption{Two training scenes with identical captions claiming eight shapes. The questions swap, changing only one target. The reverse exchange balances the target frequencies.}
+\label{tab:exchange}
+\end{table}
 
-We used three wordings per source, twice per direction for each of nine transitions. One pair began ``According to the caption'' or ``According to the picture.'' No evaluation read-back question appeared verbatim in training. Both arms saw the same 2,000 images and captions in the same order, with identical frequencies of complete prompts and of targets within each template. Each count appeared 200 times as a target. Only \lead{Select} had to contradict the image, on 5.4\% of examples. With the same SFT settings and prompts grouped by length, Agree and Select averaged 176 and 174 training seconds.
+We used three wordings per source, twice per direction for each of nine transitions. One pair began ``According to the caption'' or ``According to the picture.'' No evaluation read-back question appeared verbatim in training. Both arms saw the same 2,000 images and captions in the same order, with identical frequencies of complete prompts and of targets within each template. Each count appeared 200 times as a target. Only \emph{Select} had to contradict the image, on 5.4\% of examples. With the same SFT settings and prompts grouped by length, Agree and Select averaged 176 and 174 training seconds.
 
 On development, Select answered both questions correctly on 273/360 images versus 21/360 for Agree. Both counted correctly on about 95\% of conflicts. But reversing source words in a new instruction dropped Select's joint success to 46/360. We kept both arms and tested this failure on fresh images.

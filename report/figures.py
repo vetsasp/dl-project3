@@ -60,11 +60,12 @@ def counting_table():
 
 
 def discrepancies():
-    fig, axes = plt.subplots(1, 2, figsize=(7.3, 2.32), layout="constrained")
-    for ax, title in zip(axes, ("Matched the false caption", "Counted correctly"), strict=True):
-        ax.set_title(title, loc="left", fontweight="bold", fontsize=10, color="#173348")
-        ax.set(ylim=(-0.025, 1.035), yticks=[0, 0.25, 0.5, 0.75, 1], xlabel="Caption shortfall")
+    fig, axes = plt.subplots(1, 2, sharey=True, figsize=(3.31, 1.97), layout="constrained")
+    for ax, title in zip(axes, ("Copied caption", "Counted correctly"), strict=True):
+        ax.set_title(title, fontsize=8, fontweight="bold")
+        ax.set(ylim=(-0.035, 1.04), yticks=[0, 0.25, 0.5, 0.75, 1])
         ax.set_xticks(range(1, 6))
+        ax.tick_params(labelsize=7)
         ax.yaxis.set_major_formatter(PercentFormatter(1))
         ax.spines[:].set_visible(False)
         ax.grid(axis="y", color="#dce4e8", linewidth=0.7)
@@ -72,9 +73,17 @@ def discrepancies():
     for key, values in evidence.discrepancies():
         name, color, marker = METHODS[key]
         for ax, ys in zip(axes, values, strict=True):
-            ax.plot(range(1, 6), ys, marker=marker, ms=4, color=color, lw=1.45, label=name)
+            ax.plot(range(1, 6), ys, marker=marker, ms=3, color=color, lw=1.1, label=name)
+    fig.supxlabel("Caption shortfall", fontsize=8)
     fig.legend(
-        *axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=4, frameon=False
+        *axes[0].get_legend_handles_labels(),
+        loc="outside upper center",
+        ncols=4,
+        frameon=False,
+        fontsize=7,
+        columnspacing=1,
+        handlelength=1.4,
+        handletextpad=0.4,
     )
     fig.savefig(evidence.OUT / "discrepancies.pdf", metadata={"CreationDate": None})
     plt.close(fig)
@@ -82,9 +91,7 @@ def discrepancies():
 
 if __name__ == "__main__":
     evidence.OUT.mkdir(exist_ok=True)
-    plt.rcParams.update(
-        {"font.size": 9, "pdf.fonttype": 42, "text.color": "#173348", "axes.labelcolor": "#173348"}
-    )
+    plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42})
     evidence.tex("training", counting_table())
     discrepancies()
     evidence.development()

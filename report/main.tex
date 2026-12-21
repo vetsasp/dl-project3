@@ -1,51 +1,64 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[letterpaper]{article}
 % Keep rebuilds stable with the same data and toolchain.
 \pdfinfoomitdate=1
 \pdftrailerid{}
-\usepackage[margin=.88in,top=1in,bottom=.88in,headheight=22pt,headsep=16pt,footskip=28pt]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{amsmath,mathpazo}
-\usepackage[scale=.92]{tgheros}
-\usepackage{microtype,booktabs,graphicx,fancyhdr}
-\usepackage[table]{xcolor}
-\definecolor{ink}{HTML}{173348}
-\definecolor{teal}{HTML}{00695F}
-\definecolor{muted}{HTML}{485F70}
-\definecolor{rulegray}{HTML}{B5C5CB}
-\usepackage[colorlinks,urlcolor=teal,linkcolor=teal,citecolor=teal,
-  pdftitle={Seeing or guessing? When should a vision-language model believe a caption?},
-  pdfauthor={Philip Vetsas, Rahim Askarov, Surajit Maji}]{hyperref}
+\usepackage{aaai2026}
+\usepackage{times,helvet,courier}
+\usepackage{graphicx,caption,booktabs,amsmath,microtype}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+\setcounter{secnumdepth}{1}
+\nocopyright
+\pdfinfo{
+  /Title (Seeing or Guessing? When Should a Vision-Language Model Believe a Caption?)
+  /Author (Philip Vetsas, Rahim Askarov, Surajit Maji)
+}
 \graphicspath{{build/}}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\bfseries\color{ink}NYU \enspace / \enspace DEEP LEARNING \enspace / \enspace PROJECT 3}
-\fancyhead[R]{\sffamily\footnotesize\color{muted}FALL 2026}
-\fancyfoot[L]{\sffamily\footnotesize\color{muted}Vetsas \enspace / \enspace Askarov \enspace / \enspace Maji}
-\fancyfoot[R]{\sffamily\footnotesize\color{muted}Seeing or guessing? \qquad\textbf{\color{ink}\thepage}}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .4pt\hfill}\vskip-.4pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\setlength{\emergencystretch}{1em}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{.45pt}
-\newcommand{\heading}[2]{\par{\sffamily\bfseries\fontsize{19}{22}\selectfont\color{teal}#1\quad\color{ink}#2\par}\vspace{2pt}}
-\newcommand{\subhead}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1\par}\nopagebreak}
-\newcommand{\lead}[1]{\textbf{\color{ink}#1}}
-\newcommand{\note}[2]{\par{\small\color{muted}\textsf{\textbf{\color{teal}#1}}\enspace #2\par}}
-\newcommand{\scene}[2]{\fcolorbox{rulegray}{white}{\includegraphics[width=#1]{#2}}}
-\newenvironment{data}{\par\begingroup\small\sffamily\centering\color{ink}\renewcommand{\arraystretch}{1.11}\setlength{\tabcolsep}{5pt}}{\par\endgroup}
+
+% The AAAI template excludes hyperref. Preserve clickable PDF links.
+\newcommand{\href}[2]{\leavevmode
+  \pdfstartlink attr {/Border [0 0 0]} user
+    {/Subtype /Link /A << /S /URI /URI (\pdfescapestring{#1}) >>}%
+  #2\pdfendlink}
+\newcommand{\repo}{https://github.com/vetsasp/dl-project3}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
 \newcommand{\lrlo}{$5\times10^{-6}$}
 \newcommand{\lrhi}{$5\times10^{-5}$}
-\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\newcommand{\repo}{https://github.com/vetsasp/dl-project3}
+\newcommand{\resulttable}{\centering\small\setlength{\tabcolsep}{2pt}}
+
+\title{Seeing or Guessing?\\When Should a Vision--Language Model Believe a Caption?}
+\author{Philip Vetsas, Rahim Askarov, Surajit (Jeet) Maji}
+\affiliations{
+  NYU Tandon School of Engineering, CS-GY 6953 Deep Learning, Fall 2026\\
+  Team J.P.R.: \texttt{pmv264@nyu.edu}, \texttt{ra3716@nyu.edu}, \texttt{sm14460@nyu.edu}\\
+  Code: \href{\repo}{\texttt{\repo}}
+}
+
 \begin{document}
-\raggedbottom
+\maketitle
+\begin{abstract}
+When an image and a caption disagree, a model should count the visible
+objects or report the caption's number, depending on the question.
+We tested both requests on the same image using Qwen2.5-VL-3B.
+Training on off-by-one captions improved counting but led the model to
+give the image count even when asked to read the caption.
+We exchanged questions between training examples so that 108 of 2,000
+answers required reporting a number that contradicted the image.
+On 720 fresh images across three training seeds, the fraction with both
+answers correct rose from 5.1\% to 77.8\% relative to a matched control.
+A verification prompt reached 64.4\%, and removing the caption for known
+image questions reached 87.1\%. With new wording, the trained model
+dropped to 18.1\%. The gain depended on how we asked.
+\end{abstract}
+
 \input{intro}
-\newpage\input{design}
-\newpage\input{discovery}
-\newpage\input{development}
-\newpage\input{selection}
-\newpage\input{confirmation}
-\newpage\input{transfer}
-\newpage\input{conclusion}
+\input{design}
+\input{discovery}
+\input{development}
+\input{selection}
+\input{confirmation}
+\input{transfer}
+\input{conclusion}
+\input{references}
 \end{document}
