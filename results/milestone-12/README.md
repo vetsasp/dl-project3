@@ -12,7 +12,7 @@ For the two-column layout, see [evidence by page](../milestone-13/README.md).
 The [first freeze](../milestone-4/protocol.md) governed the comparison of
 training and tiling. We later used those results to discover a pattern in
 caption errors. The [second freeze](../milestone-11/confirmation.md) covers
-only the new pairs, shifts and photographs, with no test-based checkpoint
+only the new pairs, shifts and CountBenchQA sample, with no test-based checkpoint
 or prompt selection. The two studies ask different questions.
 
 | Page | Evidence |

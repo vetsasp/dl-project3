@@ -18,12 +18,13 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [11 — Matched supervision and frozen confirmation](milestone-11/README.md) | Dec 20 | Dec 20 | $7.9472 |
 | [12 — Report and reproduction review](milestone-12/README.md) | Dec 21–22 | Dec 20 | $0.0000 |
 | [13 — Two-column report and layout checks](milestone-13/README.md) | Dec 21 | Dec 21 | $0.0000 |
+| [14 — Report fact-check and benchmark image review](milestone-14/README.md) | Dec 21 | Dec 21 | $0.0000 |
 
 Project total through frozen confirmation: **$17.6172** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 
-**[Research report (PDF)](../report/seeing-or-guessing.pdf)** · [Evidence by page](milestone-13/README.md)
+**[Research report (PDF)](../report/seeing-or-guessing.pdf)** · [Evidence by page](milestone-14/README.md)
 
 The original counting drafts are preserved at `milestone-5` through `milestone-7`.
 The [counting protocol](milestone-4/protocol.md) and [source-selection protocol](milestone-11/confirmation.md)

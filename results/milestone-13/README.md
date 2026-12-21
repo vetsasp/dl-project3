@@ -3,8 +3,11 @@
 **Target and review:** Dec 21, 2026. **Report commit:** `477b99a`.
 **Additional compute charges:** $0.00. We rebuilt the report from saved predictions.
 
-[Six-page PDF](../../report/seeing-or-guessing.pdf) · [LaTeX](../../report/main.tex) ·
+[Archived six-page PDF](https://github.com/vetsasp/dl-project3/blob/milestone-13/report/seeing-or-guessing.pdf) · [Archived LaTeX](https://github.com/vetsasp/dl-project3/tree/milestone-13/report) ·
 [Counting figures and tables](../../report/figures.py) · [Paired comparisons](../../report/evidence.py)
+
+The page numbers and checksum below refer to `milestone-13`. See the
+[fact-check and updated evidence map](../milestone-14/README.md) for the revised report.
 
 The report uses the same [AAAI 2026 style file](../../report/aaai2026.sty)
 as Projects 1 and 2. Table 5 puts the original questions, individual seeds
