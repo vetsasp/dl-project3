@@ -24,5 +24,11 @@ objective = "sft"
 wordings = "frames"
 per_direction_template = 6
 
+# Post-hoc control, added after the test: more read-back rows with Select's own three wordings.
+[arms.select3x3]
+objective = "sft"
+wordings = "original"
+per_direction_template = 6
+
 [evaluation]
 dev_policies = ["clean", "verify", "select", "select_verify", "select12", "select48", "gselect48"]

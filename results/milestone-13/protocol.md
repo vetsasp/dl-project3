@@ -85,3 +85,19 @@ GPU; the test panel is four times the development panel. The evaluator now keeps
 current batch. Inputs, batches, prompts, adapters and greedy decoding are unchanged, so
 predictions are unchanged; only memory use differs. No test output was produced or read
 before this change.
+
+## Amendment 4 (2026-12-21, after the confirmation test was read)
+
+**Result under the rule.** `select12` − `select` was +6.9 points [+5.7, +8.1] and positive on
+every seed, so the pre-registered test succeeded. Descriptively, `select12x3` − `select` was
++48.5 [+46.0, +51.0].
+
+**Correction to amendment 2.** It said Swap was never used for selection. That is wrong: Swap
+was one of the five wordings in the development score that picked the arm. Only its test
+images are new. Fresh is the only family unseen in both training and selection, so results
+are also reported for Fresh alone.
+
+**Post-hoc control.** `select12x3` changes the number of read-back rows relative to `select12`,
+and both the number and the wordings relative to `select`. To separate the two we add
+`select3x3`: the rows and targets of `select12x3`, asked in Select's original three wordings,
+seeds 41–43, same test panel. It was designed after seeing the test and is exploratory.
