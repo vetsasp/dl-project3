@@ -90,4 +90,6 @@ All 29 tests passed. A fresh clone of `0c6f19b` rebuilt the 254,143-byte
 PDF byte for byte with TeX Live 2026 (pdfTeX 1.40.29). We inspected all six
 rendered pages and verified font embedding and a clean final LaTeX pass.
 
-**SHA-256:** `f89af081cf9325112b0aafbcdd66c5374b71321065f45442758498ef560387f1`
+**SHA-256 at `milestone-14`:** `f89af081cf9325112b0aafbcdd66c5374b71321065f45442758498ef560387f1`
+
+**SHA-256 after the author name update on pages 1 and 6:** `3ded54ad69ecf72e4d95fee7c0451dbcae3ec2ef327fa14d9ac913fe748eda50`
