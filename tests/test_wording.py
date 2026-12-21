@@ -46,10 +46,11 @@ def test_wordings_are_spread_evenly():
     assert len(counts) == 12 and set(counts.values()) == {9}
 
 
-def test_triple_readback_arm():
-    rows = requests(recipe("select48x3", 41))
-    assert Counter(r.task for r in rows if r.template >= 0) == {"text": 324, "image": 324}
-    assert len(rows) == 2000
+def test_triple_readback_arms():
+    for arm in ("select48x3", "select12x3"):
+        rows = requests(recipe(arm, 41))
+        assert Counter(r.task for r in rows if r.template >= 0) == {"text": 324, "image": 324}
+        assert len(rows) == 2000
 
 
 def test_grpo_arm_matches_hard_grpo_settings():

@@ -18,5 +18,11 @@ objective = "sft"
 wordings = "full"
 per_direction_template = 6
 
+# Added after the first development panel (read-back was the bottleneck); test untouched.
+[arms.select12x3]
+objective = "sft"
+wordings = "frames"
+per_direction_template = 6
+
 [evaluation]
 dev_policies = ["clean", "verify", "select", "select_verify", "select12", "select48", "gselect48"]

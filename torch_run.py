@@ -229,7 +229,10 @@ def manifest(args):
     root = Path(os.environ.get("SEEING_ADAPTERS", str(default)))
     prefixes = {"clean": "sft{s}-", "hard": "caption-sft_hard-{s}-"}
     prefixes.update({arm: f"source-{arm}{{s}}-" for arm in ("agree", "select")})
-    for arm in ("select12", "select48", "gselect48", "select48x3"):
+    import tomllib
+
+    arms = tomllib.loads(Path("milestone13/wording.toml").read_text())["arms"]
+    for arm in arms:
         prefixes[arm] = f"wording-{arm}{{s}}-"
     found = {}
     for seed in (41, 42, 43):

@@ -23,6 +23,7 @@ rate and 125 steps. Only the wording of the 216 exchanged requests, or the objec
 | `select48` | 12 frames × 4 noun pairs | SFT | 108 |
 | `gselect48` | as `select48` | GRPO, reward = requested source | 108 |
 | `select48x3` (optional) | as `select48` | SFT | 324 |
+| `select12x3` (added after dev panel 1) | as `select12` | SFT | 324 |
 
 Scaffold controls: `verify` (Clean + verification prompt) and `select_verify`
 (Select + the same prompt).
@@ -48,3 +49,11 @@ none contains a held-out phrase ("see", "description", "mentioned", "not the",
    wordings, three seeds, paired bootstrap. Success: lower bound > 0 and the winner ahead
    on every seed.
 4. Everything else (scaling curve, GRPO vs SFT, scaffolds, transfer) is descriptive.
+
+## Amendment after development panel 1 (2026-12-21, before any test run)
+
+Every arm counted the image well on new wordings (about 90%) but rarely read the caption
+when asked in new words (18.6–31.7% on `dev0`). GRPO's caption reward fell from 0.85 to
+0.39 over training. We therefore added `select12x3` (twelve frames, three times the
+read-back examples) and evaluated it with `select48x3`, which the first panel had omitted.
+The decision rule above is unchanged and is applied to all development arms.
