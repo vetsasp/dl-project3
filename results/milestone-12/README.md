@@ -3,8 +3,9 @@
 **Target:** Dec 21–22, 2026. **Report work:** Dec 20. **Additional compute
 charges:** $0.00. This analysis uses existing runs.
 
-[Report PDF](../../report/seeing-or-guessing.pdf) · [Source](../../report/main.tex) ·
-[Figure generation](../../report/figures.py) · [Source-selection tables and figures](../../report/evidence.py)
+These page numbers and the checksum refer to the [archived PDF](https://github.com/vetsasp/dl-project3/blob/milestone-12/report/seeing-or-guessing.pdf)
+and its [source files](https://github.com/vetsasp/dl-project3/tree/milestone-12/report).
+For the two-column layout, see [evidence by page](../milestone-13/README.md).
 
 ## Evidence behind the report
 

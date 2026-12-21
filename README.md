@@ -2,7 +2,7 @@
 
 **Can a small vision-language model resist a misleading caption when counting, yet report the caption when asked?** We compare training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
 
-[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-12/README.md) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
+[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-13/README.md) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
 
 **On 720 fresh images, moving 108 caption questions onto conflicting examples
 raised joint accuracy from 5.1% to 77.8%.** We asked for the image count and
@@ -220,11 +220,12 @@ uv run scripts/plot_panel.py    # regenerate the held-out figure
 using [figures.py](report/figures.py) and [evidence.py](report/evidence.py), then
 compiles [main.tex](report/main.tex) into `report/seeing-or-guessing.pdf`. Run from
 the repo root with uv, Make and a TeX Live installation containing
-`latexmk`, pdfLaTeX, TeX Gyre, Palatino,
-`microtype`, `booktabs`, `fancyhdr` and `hyperref`. The script declares its Pillow
-and Matplotlib versions inline. `make -s review` regenerates the
+`latexmk`, pdfLaTeX, the PSNFSS fonts (`times`, `helvet`, `courier`), `graphicx`,
+`caption`, `booktabs`, `amsmath`, `xcolor` and `microtype`. The two-column
+[AAAI 2026 template](report/aaai2026.sty) is included. The script declares its
+Pillow and Matplotlib versions inline. `make -s review` regenerates the
 [exploratory tables](results/milestone-7/tables.md). The
-[report notes](results/milestone-12/README.md) link each page to its evidence.
+[report notes](results/milestone-13/README.md) link each page to its evidence.
 
 ## Original December 2026 schedule
 
