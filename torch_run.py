@@ -5,7 +5,10 @@ cloud platform and without editing frozen modules. Adapters go to $SEEING_ADAPTE
 records go to runs/ exactly as the cloud launchers write them.
 
     python torch_run.py source-train --seeds 41 --arms select --smoke
-    python torch_run.py source-panel --manifest runs/sources.json --split dev
+    python torch_run.py clean-train --seeds 41,42,43
+    python torch_run.py hard-train --seeds 41,42,43
+    python torch_run.py manifest --out runs/torch-sources.json
+    python torch_run.py source-panel --manifest runs/torch-sources.json --split dev
 """
 
 import argparse
@@ -107,6 +110,82 @@ def source_panel(args):
     print(path, stats["gpu"], stats["peak_allocated_gib"], flush=True)
 
 
+def clean_config(seed, source):
+    """The clean SFT recipe exactly as modal_app.py::train / controls build it."""
+    from seeing.interventions.recipes import config
+
+    pilot, train, controls = config("pilot"), config("train"), config("controls")
+    common = {key: pilot[key] for key in ("model", "revision", "seed", "max_new_tokens")}
+    name = "sft" if seed == 41 else f"sft{seed}"
+    cfg = {**common, **train["lora"], **train["sft"], **controls.get(name, {}), "method": name}
+    if seed == 41:
+        cfg["train_seed"] = 41
+    return {**cfg, "commit": source}
+
+
+def clean_train(args):
+    import torch
+
+    from seeing.training import train_adapter
+
+    source = revision()
+    root_dir = adapters()
+    for seed in map(int, args.seeds.split(",")):
+        torch.cuda.reset_peak_memory_stats()
+        cfg = clean_config(seed, source)
+        run = f"{cfg['method']}-{source[:8]}-{time.time_ns()}"
+        path = root_dir / run
+        steps, stats = train_adapter(cfg, path)
+        stats.update(host())
+        (path / "run.json").write_text(json.dumps(stats, indent=2))
+        (path / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in steps))
+        save(Path("runs") / run, stats, {"steps": steps})
+        print(run, stats.get("training_s"), flush=True)
+
+
+def hard_train(args):
+    import torch
+
+    from seeing.interventions.checks import check_denominator
+    from seeing.interventions.fit import fit
+    from seeing.interventions.recipes import recipes
+
+    source = revision()
+    root_dir = adapters()
+    for seed in map(int, args.seeds.split(",")):
+        torch.cuda.reset_peak_memory_stats()
+        cfg = {**recipes(seed)["sft_hard"], "commit": source}
+        run = f"caption-sft_hard-{seed}-{source[:8]}-{time.time_ns()}"
+        error = check_denominator()
+        logs, stats = fit(cfg, root_dir / run)
+        stats["bucket_gradient_error"] = error
+        stats.update(host())
+        save(root_dir / run, stats, {"steps": logs})
+        save(Path("runs") / run, stats, {"steps": logs})
+        print(run, stats["training_s"], stats["updates"], flush=True)
+
+
+def manifest(args):
+    """Newest finished adapter per policy and seed, in the shape schedule.settings reads."""
+    root = adapters()
+    prefixes = {"clean": "sft{s}-", "hard": "caption-sft_hard-{s}-"}
+    prefixes.update({arm: f"source-{arm}{{s}}-" for arm in ("agree", "select")})
+    found = {}
+    for seed in (41, 42, 43):
+        for key, pattern in prefixes.items():
+            prefix = "sft-" if key == "clean" and seed == 41 else pattern.format(s=seed)
+            done = [
+                p.name
+                for p in root.iterdir()
+                if p.name.startswith(prefix)
+                and ((p / "run.json").exists() or (p / "summary.json").exists())
+            ]
+            if done:
+                found[f"{key}{seed}"] = max(done, key=lambda n: int(n.rsplit("-", 1)[1]))
+    Path(args.out).write_text(json.dumps(found, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(found, indent=2, sort_keys=True))
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -119,6 +198,15 @@ def main():
     panel.add_argument("--manifest", required=True)
     panel.add_argument("--split", default="dev")
     panel.set_defaults(run=source_panel)
+    clean = sub.add_parser("clean-train")
+    clean.add_argument("--seeds", default="41")
+    clean.set_defaults(run=clean_train)
+    hard = sub.add_parser("hard-train")
+    hard.add_argument("--seeds", default="41")
+    hard.set_defaults(run=hard_train)
+    listing = sub.add_parser("manifest")
+    listing.add_argument("--out", default="runs/torch-sources.json")
+    listing.set_defaults(run=manifest)
     args = parser.parse_args()
     args.run(args)
 
