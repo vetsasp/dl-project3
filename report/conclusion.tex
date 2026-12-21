@@ -1,5 +1,5 @@
 \section{Discussion and Limitations}
-Where we put the read-back questions mattered. Counting alone could solve every Agree example. Select's gain held across seeds, shrank under rewording and reversed on larger counts. For the original questions on 1--10 familiar shapes, removing irrelevant text beat both training and verification.
+Where we put the read-back questions mattered. Counting alone could solve every Agree example. Select's gain held across seeds, shrank under rewording and reversed on larger counts. More read-back practice recovered most of the loss under rewording. We did not test it on larger counts or CountBenchQA. For the original questions on 1--10 familiar shapes, removing irrelevant text beat both training and verification.
 
 The word ``caption'' distinguishes the original questions, as in training. Both Swap questions contain it and neither Fresh question does. Detecting a keyword would not suffice across wordings.
 
@@ -8,12 +8,12 @@ We moved 108 image requests from conflicts to agreements while moving read-back 
 We studied one backbone and a few prompts. A connected-component counter solves our separated shapes perfectly. CountBenchQA often requires object recognition, and pretraining exposure to its images is unknown.
 
 \subsection{Reproducibility}
-We used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 on one GPU at a time (L4 pilot, H200 original test and caption sweep, H100 training and confirmation). \href{\repo/blob/main/results/README.md}{Metered compute} totaled \$17.62 before credits.
+We used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 on one GPU at a time (L4 pilot, H200 original test and caption sweep, H100 training and confirmation, A100 practice study). \href{\repo/blob/main/results/README.md}{Metered compute} totaled \$17.62 before credits, excluding the practice study, which ran on NYU's cluster.
 
 In a full clone with tags, run \texttt{make~setup} followed by \texttt{make~verify} to check labels, training logs and raw predictions on CPU. \texttt{make~report} regenerates the plots and tables from those predictions and rebuilds this PDF.
 
 \clearpage
 \section*{Contributions and Acknowledgments}
-\textbf{Philip Vetsas} led implementation, experiments, verification and report preparation. \textbf{Rahim Askarov} developed the proposal, training-versus-tiling comparison and ablation plan. \textbf{Surajit Maji} proposed the caption conflict test and record-keeping rules.
+\textbf{Philip Vetsas} led implementation, experiments, verification and report preparation. \textbf{Rahim Askarov} developed the proposal, training-versus-tiling comparison and ablation plan, and led the practice study: design, cluster port, training and evaluation. \textbf{Surajit Maji} proposed the caption conflict test and record-keeping rules.
 
-Our Project 2 code informed the compute setup. We adapted the noise schedule and decoding rule from Leng et al.~\cite{vcd}. OpenAI coding assistance supported implementation, experiments, analysis, figures, checks and drafting.
+Our Project 2 code informed the compute setup. We adapted the noise schedule and decoding rule from Leng et al.~\cite{vcd}. OpenAI coding assistance supported implementation, experiments, analysis, figures, checks and drafting. Anthropic's Claude supported the design, code, analysis and drafting of the practice study.

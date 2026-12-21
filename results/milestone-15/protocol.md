@@ -1,5 +1,9 @@
 # Milestone 13 — Does wording diversity teach source selection? (protocol)
 
+> **Numbering.** This experiment was planned, committed and tagged (`milestone-13-freeze`) as
+> milestone 13. The report revision on `main` used that number first, so the results live in
+> `results/milestone-15/`. "Milestone 13" below means this experiment.
+
 Written before any milestone-13 training. Owner: Rahim Askarov. Runs on NYU HPC
 (A100 80GB, `torch_run.py`, `slurm/run.sbatch`).
 
@@ -101,3 +105,11 @@ are also reported for Fresh alone.
 and both the number and the wordings relative to `select`. To separate the two we add
 `select3x3`: the rows and targets of `select12x3`, asked in Select's original three wordings,
 seeds 41–43, same test panel. It was designed after seeing the test and is exploratory.
+
+**Second correction.** The 720 test images are the ones used for milestone 11's test, not new
+images. Select's low Swap and Fresh scores there motivated this study. No milestone-13 arm was
+scored on them before the freeze, but they were not new to the authors.
+
+**Intervals.** The rule's interval resampled single images within each seed ([+5.7, +8.1]). The
+report uses milestone 11's more conservative method, which averages seeds and resamples edit
+pairs within transitions ([+5.6, +8.1]). The conclusion is the same.

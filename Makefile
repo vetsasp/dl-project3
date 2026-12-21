@@ -63,7 +63,7 @@ report-panel:
 review:
 	uv run scripts/review.py
 
-verify: check audit-panel verify-conflict verify-interventions verify-scaffolds verify-sources
+verify: check audit-panel verify-conflict verify-interventions verify-scaffolds verify-sources verify-wordings
 	uv run python scripts/audit.py results/pilot-* results/milestone-2/dev results/milestone-3/dev
 	for model in base base_tile grpo grpo_tile sft; do cmp results/milestone-3/dev/$$model.jsonl $(M4)/dev/$$model.jsonl || exit 1; done
 	uv run python scripts/diagnose.py
@@ -177,3 +177,9 @@ verify-source-dev:
 verify-sources: verify-source-dev
 	uv run python scripts/confirmation_report.py > runs/confirmation.md
 	cmp runs/confirmation.md $(M11)/tables.md
+
+.PHONY: verify-wordings
+verify-wordings:
+	mkdir -p runs
+	uv run python scripts/audit_wording.py > runs/wordings.md
+	cmp runs/wordings.md results/milestone-15/tables.md

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import evidence
+import scaling
 from panel_report import load, percent
 from review import FULL, outcomes
 
@@ -96,3 +97,4 @@ if __name__ == "__main__":
     discrepancies()
     evidence.development()
     evidence.held_out()
+    scaling.scaling(evidence.tex, evidence.OUT)
