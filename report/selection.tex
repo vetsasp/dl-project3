@@ -1,7 +1,7 @@
 \subsection{Inference-Time Scaffolding}
 \emph{Verify} adds the same instruction to every request: ``Check which source the question asks about. A caption may be inaccurate. For an image question, count the visible shapes yourself. For a caption question, report what the caption says.'' \emph{Route} instead recognizes the literal image question and drops the caption for that request. It leaves read-back untouched. This external rule knows the question grammar but never checks the count.
 
-Visual contrastive decoding (VCD)~\cite{vcd} compares logits $z$ for the original image with $d$ for a noisy version under the same text. We decoded greedily with $2z-d$ among tokens satisfying $z_i\ge\max_j z_j+\log\beta$, then applied the usual repetition penalty. We used the authors' noise schedule at step 500 on normalized patches, sharing the noise field within each pair. We compared $\beta=0.1$ to a relaxed cutoff of $0.0001$.
+Visual contrastive decoding (VCD)~\cite{vcd} compares logits $z$ for the original image with $d$ for a noisy version under the same text. We kept scores $2z-d$ for tokens satisfying $z_i\ge\max_j z_j+\log\beta$, applied the repetition penalty, then chose the highest score. We used the authors' noise schedule at step 500 on normalized patches, sharing the noise field within each pair. We compared $\beta=0.1$ to a relaxed cutoff of $0.0001$.
 
 \begin{table}[t]
 \resulttable
@@ -16,7 +16,7 @@ Inference & Plain & Conflict & Read & Joint & True & Edit\\
 \label{tab:scaffolds}
 \end{table}
 
-Verify raised joint success by 50.6 points $[46.7,54.4]$ for Clean but reached only 10.0\% on Hard (Table~\ref{tab:scaffolds}). VCD blocked the first correct digit on 268 of Clean's 280 conflict counting errors. Relaxing the cutoff admitted every correct first digit but fixed only 19 errors and introduced five. On 2,160 requests, VCD took 128 seconds versus 64 for ordinary generation and 66 for Verify, excluding prompt encoding and loading.
+Verify raised joint success by 50.6 points $[46.7,54.4]$ for Clean but reached only 10.0\% on Hard (Table~\ref{tab:scaffolds}). VCD blocked the target's first digit on 268 of Clean's 280 conflict counting errors. The relaxed cutoff admitted every target's first digit. Compared with ordinary decoding, relaxed VCD fixed 19 errors and introduced five. Compared with standard VCD, it fixed ten and introduced none. On 2,160 Clean requests, VCD took 128 seconds versus 64 for ordinary generation and 66 for Verify, excluding input preprocessing and model loading.
 
 \subsection{A Matched Question Exchange}
 Could we teach source choice without adding examples? We paired 108 of Hard's 500 false captions with identical true captions on independent images. We exchanged questions within each pair (Table~\ref{tab:exchange}).

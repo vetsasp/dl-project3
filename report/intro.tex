@@ -30,9 +30,9 @@ separate request.}
 
 Can training or inference-time scaffolding help a small vision--language
 model resist a plausible but false caption, track changes to the picture
-and still read the caption on request? When checking a description against
-a photograph, a system that always trusts one source will fail half the
-requests on conflicting inputs, even if it can count perfectly.
+and still read the caption on request? When the counts conflict, giving
+the same answer to both questions guarantees at least one error, even
+for a perfect counter.
 
 Supervised fine-tuning raised counting accuracy from 59.2\% to 91.4\%.
 Yet a caption one short reversed 156 of 158 initially correct answers on
@@ -54,8 +54,8 @@ copied a caption three too high on 31.4\% of 118 scenes with 2--4 shapes
 versus 97.2\% of 109 with 5--7. This exploratory comparison tests the
 behavioral finding alone. We did not intervene on attention heads.
 
-Dassen et al.~\cite{dassen} test whether answers follow edits to the
-requested modality and learn new modality words. We instead use ordinary
+Dassen et al.~\cite{dassen} train new words to specify a source and test
+whether answers follow edits to that source. We instead use ordinary
 questions and hold their frequencies fixed. Our comparison asks which
 training examples need to expose a disagreement for the model to learn
 when to use each source.

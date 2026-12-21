@@ -5,13 +5,14 @@ The word ``caption'' distinguishes the original questions, as in training. Both 
 
 We moved 108 image requests from conflicts to agreements while moving read-back requests the other way. A follow-up could vary these exposures separately.
 
-We studied one backbone and a few prompts. A connected-component counter solves our separated shapes perfectly; natural objects need recognition, and pretraining exposure to the photos is unknown.
+We studied one backbone and a few prompts. A connected-component counter solves our separated shapes perfectly. CountBenchQA often requires object recognition, and pretraining exposure to its images is unknown.
 
 \subsection{Reproducibility}
 We used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 on one GPU at a time (L4 pilot, H200 original test and caption sweep, H100 training and confirmation). \href{\repo/blob/main/results/README.md}{Metered compute} totaled \$17.62 before credits.
 
 In a full clone with tags, run \texttt{make~setup} followed by \texttt{make~verify} to check labels, training logs and raw predictions on CPU. \texttt{make~report} regenerates the plots and tables from those predictions and rebuilds this PDF.
 
+\clearpage
 \section*{Contributions and Acknowledgments}
 \textbf{Philip Vetsas} led implementation, experiments, verification and report preparation. \textbf{Rahim Askarov} developed the proposal, training-versus-tiling comparison and ablation plan. \textbf{Surajit (Jeet) Maji} proposed the caption conflict test and record-keeping rules.
 

@@ -1,5 +1,5 @@
 \section{Better Counting, Persistent Copying}
-Tan et al.~\cite{reason} found a reinforcement-learning advantage on visual arithmetic; Wang et al.~\cite{crowd} report that binary-reward GRPO can trail SFT in crowd counting. We tested the direction of the effect on simpler scenes (Table~\ref{tab:counting}). We trained SFT at \lrhi{} and GRPO at \lrlo. Raising GRPO to \lrhi{} (GRPO-H) moved seed-41 development accuracy from 81.0\% to 93.5\%. We added two replicas before the \href{\repo/tree/milestone-4-freeze}{first freeze}.
+Tan et al.~\cite{reason} found that Reason-RFT beat answer-only SFT on visual arithmetic under distribution shift. Wang et al.~\cite{crowd} report that binary-reward GRPO can trail SFT in crowd counting. We compared the objectives on simpler scenes (Table~\ref{tab:counting}). We trained SFT at \lrhi{} and GRPO at \lrlo. Raising GRPO to \lrhi{} (GRPO-H) moved seed-41 development accuracy from 81.0\% to 93.5\%. We added two replicas before the \href{\repo/tree/milestone-4-freeze}{first freeze}.
 
 \begin{table}[t]
 \resulttable
@@ -10,17 +10,17 @@ Method & Plain & Conflict & Copy & Steps & Sec.\\
 \input{build/training.tex}\\
 \bottomrule
 \end{tabular*}
-\caption{Accuracy (\%) on 500 test scenes without a caption (Plain) and with a false one (Conflict). Copy is the percentage matching the false number. Trained full-image rows show mean $\pm$ sample SD across seeds, optimizer updates and mean H100 training seconds. GRPO draws 16,000 replies per fit. Tiles reuse weights (seed 41 for GRPO) and score the sum.}
+\caption{Accuracy (\%) on 500 test scenes without a caption (Plain) and with a false one (Conflict). Copy measures agreement with the false number. Trained full-image rows average seeds 41--43, with sample SD for accuracy. Steps count optimizer updates; seconds are mean H100 training times. GRPO draws 16,000 replies per fit. Tiles reuse weights (GRPO seed 41) and score the sum.}
 \label{tab:counting}
 \end{table}
 
 We found no GRPO advantage without captions. SFT led by 10.3 points $[7.5,13.2]$; matching rates narrowed that gap to 0.8 $[-0.3,1.9]$. GRPO-H led SFT under conflict by 2.5 $[0.7,4.3]$, yet still failed on half the scenes. Brackets give 95\% paired bootstrap intervals (5,000 scene resamples, seed 317) after averaging differences across fits. Without captions, shuffling images cost SFT 81.3 points and base 49.6.
 
 \paragraph{Tiling.}
-Inspired by spatial divide-and-conquer~\cite{tiling}, we summed four nonoverlapping $252\times252$ crop counts. With captions we specified that the caption described the whole scene. Without captions accuracy fell by 12.6 points for base and 36.2 for GRPO. Nine crops resized to the same resolution scored 20.4\% and 19.6\%. On 180 of 264 base overcounts with four crops, every local count matched the number of visible fragments: a single object cut in two can be counted twice (post-hoc).
+Inspired by spatial divide-and-conquer~\cite{tiling}, we summed counts from four nonoverlapping $252\times252$ crops. We specified that any caption described the whole scene. Without captions, accuracy fell by 12.6 points for base and 36.2 for seed-41 GRPO (81.2\% to 45.0\%). Nine crops resized to the same resolution scored 20.4\% and 19.6\%. On 180 of 264 base overcounts with four crops, every local count matched the number of visible fragments: a single object cut in two can be counted twice (post hoc).
 
 \subsection{How Much Does the Size of the Error Matter?}
-On 6--10 objects, SFT switched a correct answer to a false caption on 143/143 decisions for unit errors and 0/209 for errors of at least five. This exploratory comparison pooled seeds on different images. We therefore tested every claim from 1 to 10 on the \emph{same} new development images (seed-41 adapters, Figure~\ref{fig:discrepancies}).
+On 6--10 objects, SFT switched a correct answer to a false caption on 143/143 decisions for unit errors and 0/209 for errors of at least five. This exploratory comparison pooled three seeds on the same test scenes, but different scenes contributed to each error size. We therefore tested every claim from 1 to 10 on the \emph{same} new development images (seed-41 adapters, Figure~\ref{fig:discrepancies}).
 
 \begin{figure}[t]
 \centering

@@ -41,12 +41,12 @@
 When an image and a caption disagree, a model should count the visible
 objects or report the caption's number, depending on the question.
 We tested both requests on the same image using Qwen2.5-VL-3B.
-Training on off-by-one captions improved counting but led the model to
-give the image count even when asked to read the caption.
+Training on off-by-one captions improved counting under conflict but led
+the model to give the image count even when asked to read the caption.
 We exchanged questions between training examples so that 108 of 2,000
 answers required reporting a number that contradicted the image.
-On 720 fresh images across three training seeds, the fraction with both
-answers correct rose from 5.1\% to 77.8\% relative to a matched control.
+On 720 fresh images, the fraction with both answers correct averaged
+77.8\% across three training seeds, up from 5.1\% for a matched control.
 A verification prompt reached 64.4\%, and removing the caption for known
 image questions reached 87.1\%. With new wording, the trained model
 dropped to 18.1\%. The gain depended on how we asked.

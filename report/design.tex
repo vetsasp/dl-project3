@@ -14,7 +14,7 @@ Supervised fine-tuning (SFT) minimized answer-token cross-entropy including the 
  \frac{1}{8}\sum_{j=1}^{8}\frac{a_j}{T_j}
  \sum_{t=1}^{T_j}\nabla_\theta\log\pi_\theta(y_{jt}\mid x,y_{j,<t}).
 \]
-Here $x$ is the input and $T_j$ includes the first stop token, excluding padding. One update per fresh batch makes the initial policy ratio one and clipping inactive. We used no replay or KL penalty. Constant rewards give zero advantage; we skipped batches with no variation.
+Here $x$ is the input and $T_j$ counts tokens through the first stop or the length cap, excluding padding. With one update per fresh batch, the policy ratio is one and ratio clipping is inactive. We used no replay or KL penalty. We skipped batches where every group had zero reward variance.
 
 \paragraph{Numerical check.}
 We shared a differentiable prompt cache across replies. On 32 sampled sequences a full-prefix gradient replay missed our bfloat16 tolerance (16.47\% relative error vs.\ 10\% allowed; cosine 0.986 vs.\ 0.99 required). On the same tokens in FP32 the error was 0.00079\%. Both bfloat16 paths differed similarly from FP32; training trajectories could differ.
