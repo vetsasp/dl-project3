@@ -76,3 +76,12 @@ with the same seeds and test images.
 Primary test contrast: `select12` − `select`, mean joint over Swap and Fresh, seeds 41–43,
 paired bootstrap over test images within seed. Success: lower bound > 0 and `select12` ahead
 on every seed. The same numbers are reported for `select12x3` without a success claim.
+
+## Amendment 3 (2026-12-21, after a failed test attempt, before any test result)
+
+The first test jobs (Slurm 27494972–4) ran out of GPU memory about 13 minutes in, before
+writing any result. The evaluator's shared input cache keeps every encoded batch on the
+GPU; the test panel is four times the development panel. The evaluator now keeps only the
+current batch. Inputs, batches, prompts, adapters and greedy decoding are unchanged, so
+predictions are unchanged; only memory use differs. No test output was produced or read
+before this change.

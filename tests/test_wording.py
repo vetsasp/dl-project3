@@ -56,3 +56,12 @@ def test_triple_readback_arms():
 def test_grpo_arm_matches_hard_grpo_settings():
     cfg = recipe("gselect48", 41)
     assert cfg["objective"] == "grpo" and cfg["group_size"] == 8 and cfg["lr"] == 5e-05
+
+
+def test_latest_cache_keeps_one_batch():
+    from milestone13.cache import Latest
+
+    cache = Latest()
+    cache["a"] = 1
+    cache["b"] = 2
+    assert dict(cache) == {"b": 2}
