@@ -5,6 +5,7 @@ cloud platform and without editing frozen modules. Adapters go to $SEEING_ADAPTE
 records go to runs/ exactly as the cloud launchers write them.
 
     python torch_run.py source-train --seeds 41 --arms select --smoke
+    sbatch slurm/run.sbatch source-train --arms agree,select --seeds 41,42,43
     python torch_run.py clean-train --seeds 41,42,43
     python torch_run.py hard-train --seeds 41,42,43
     python torch_run.py manifest --out runs/torch-sources.json
@@ -166,8 +167,12 @@ def hard_train(args):
 
 
 def manifest(args):
-    """Newest finished adapter per policy and seed, in the shape schedule.settings reads."""
-    root = adapters()
+    """Newest finished adapter per policy and seed, in the shape schedule.settings reads.
+
+    Runs on a login node: it must not import torch.
+    """
+    default = Path(os.environ.get("SCRATCH", ".")) / "dlp3-adapters"
+    root = Path(os.environ.get("SEEING_ADAPTERS", str(default)))
     prefixes = {"clean": "sft{s}-", "hard": "caption-sft_hard-{s}-"}
     prefixes.update({arm: f"source-{arm}{{s}}-" for arm in ("agree", "select")})
     found = {}
