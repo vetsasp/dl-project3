@@ -57,3 +57,22 @@ when asked in new words (18.6–31.7% on `dev0`). GRPO's caption reward fell fro
 0.39 over training. We therefore added `select12x3` (twelve frames, three times the
 read-back examples) and evaluated it with `select48x3`, which the first panel had omitted.
 The decision rule above is unchanged and is applied to all development arms.
+
+## Amendment 2 (2026-12-21, after development, before any test run)
+
+**Sealed wordings dropped.** No teammate outside the training work was available to write
+them blind, and wordings written now, after development results, would not be blind either.
+The primary held-out score on test is therefore the mean joint success over **Swap and
+Fresh**, both reserved in milestone 11 and never used for training or selection. The four
+development wordings are also scored on test images but reported as secondary, since they
+guided selection.
+
+**Winner under the unchanged rule: `select12`.** `select12x3` and `select48x3` had the highest
+held-out development scores (34.6% and 33.9%) but true-caption accuracy of 84.4% and 83.9%,
+below the 85% guard fixed before training. `select12` (20.8% held-out, 89.7% true-caption)
+is the confirmatory arm. `select12x3` is carried to test as a **secondary, descriptive** arm
+with the same seeds and test images.
+
+Primary test contrast: `select12` − `select`, mean joint over Swap and Fresh, seeds 41–43,
+paired bootstrap over test images within seed. Success: lower bound > 0 and `select12` ahead
+on every seed. The same numbers are reported for `select12x3` without a success claim.
