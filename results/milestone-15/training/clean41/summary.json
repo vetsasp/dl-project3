@@ -1,0 +1,28 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "seed": 317,
+    "max_new_tokens": 8,
+    "rank": 8,
+    "alpha": 16,
+    "train_seed": 41,
+    "max_grad_norm": 1.0,
+    "batch_size": 16,
+    "steps": 125,
+    "lr": 5e-05,
+    "method": "sft",
+    "commit": "4aadce05710015976a13dfc293361341259b9b40"
+  },
+  "adapter": "sft-4aadce05-1797832690249529407",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "peak_allocated_gib": 30.11049461364746,
+  "trainable_params": 1843200,
+  "updates": 125,
+  "training_s": 230.52625517605338,
+  "first_10_loss": 0.30096369981765747,
+  "last_10_loss": 0.11826846115291119,
+  "host": "slurm",
+  "job": "27434971",
+  "array_task": null
+}

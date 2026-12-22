@@ -113,3 +113,14 @@ scored on them before the freeze, but they were not new to the authors.
 **Intervals.** The rule's interval resampled single images within each seed ([+5.7, +8.1]). The
 report uses milestone 11's more conservative method, which averages seeds and resamples edit
 pairs within transitions ([+5.6, +8.1]). The conclusion is the same.
+
+## Amendment 5 (2026-12-21, control finished)
+
+`select3x3` reached 52.0% on Swap and Fresh: +35.7 points over `select` and 12.8 below
+`select12x3`. Its first seed-41 job (Slurm 27522619, node ga010) stopped in training when the
+built-in loss comparison differed by 6.7e-4 against a limit of 1e-4. It wrote no adapter or
+score. The identical commit passed on another node (27528362, ga013). Every completed fit in
+this study passed the same check with a difference of at most 1.1e-6.
+
+`select12x3` seeds 42 and 43 were submitted twice by accident before the test. The manifest
+always takes the newest finished adapter, so the second fits were tested. The first were not.

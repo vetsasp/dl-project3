@@ -13,7 +13,9 @@ positive for all three training seeds. A verification prompt reached 64.4%;
 stripping the caption for known image questions reached 87.1%.
 
 **The improvement depended on how we asked.** With questions reserved for
-testing, joint accuracy fell to 18.1%. It was 74.6% on new shapes and colors,
+testing, joint accuracy fell to 18.1%. [Tripling the caption-reading examples
+and varying their wording](results/milestone-15/README.md) raised success on
+new wordings from 16.2% to 64.8%. The original Select model scored 74.6% on new shapes and colors,
 9.4% on larger counts and 19.2% on CountBenchQA.
 
 [Matched training and transfer](results/milestone-11/README.md) ·

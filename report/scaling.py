@@ -26,6 +26,7 @@ NUDGE = {
     ("fresh", "select12"): 5,
     ("fresh", "select"): -5,
     ("swap", "verify"): 10,
+    ("swap", "select3x3"): 4,
     ("swap", "select12"): 6,
     ("swap", "select"): -5,
 }

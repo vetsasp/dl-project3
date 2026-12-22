@@ -2,8 +2,8 @@
 
     uv run python scripts/audit_wording.py
 
-``test/<seed>`` holds the frozen comparison. ``control/<seed>`` holds the post-hoc volume
-control and may be absent while it is running.
+``test/<seed>`` holds the frozen comparison and ``control/<seed>`` the post-hoc volume
+control. ``dev/1`` and ``dev/2`` are the seed-41 panels that chose the arm.
 """
 
 import json
@@ -17,7 +17,11 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from audit_interventions import index
 
 from milestone13.panel import families, panel
+from milestone13.recipes import recipe
+from milestone13.requests import requests
 from seeing.scaffolds.prompts import verify
+from seeing.source.recipes import recipe as source_recipe
+from seeing.source.requests import requests as source_requests
 from seeing.source.scores import paired_delta, per_family, score
 
 RESULTS = ROOT / "results/milestone-15"
@@ -49,28 +53,81 @@ CONTRASTS = (
 )
 
 
+def archive(folder, split, seed):
+    """Edit pairs and replies of one panel, checked against the rebuilt prompts and adapters."""
+    cfg = json.loads((folder / "summary.json").read_text())["config"]
+    assert (cfg["split"], cfg["train_seed"]) == (split, seed)
+    assert {p.stem for p in folder.glob("*.jsonl")} == set(cfg["policies"])
+    expected = json.loads((RESULTS / "adapters.json").read_text())
+    queries, data = panel(cfg), {}
+    for policy in cfg["policies"]:
+        base = {"verify": "clean", "select_verify": "select"}.get(policy, policy)
+        assert cfg["adapters"][base]["run"] == expected[f"{base}{seed}"]
+        asked = queries
+        if policy != base:
+            asked = [replace(q, prompt=verify(q.prompt)) for q in queries]
+        data[policy] = index(folder / f"{policy}.jsonl", asked)
+    return cfg["commit"], list(families(cfg)), data
+
+
 def load():
-    """Per seed, the edit pairs and each policy's replies, checked against the prompts."""
     runs, commits = {}, {}
     for stage in ("test", "control"):
         for seed in SEEDS:
-            folder = RESULTS / stage / str(seed)
-            if not folder.exists():
-                continue
-            cfg = json.loads((folder / "summary.json").read_text())["config"]
-            assert (cfg["split"], cfg["train_seed"]) == ("test", seed)
-            commits.setdefault(stage, set()).add(cfg["commit"])
-            queries = panel(cfg)
-            _, data = runs.setdefault(seed, (list(families(cfg)), {}))
-            assert {p.stem for p in folder.glob("*.jsonl")} == set(cfg["policies"])
-            for policy in cfg["policies"]:
-                assert policy not in data
-                asked = queries
-                if policy == "verify":
-                    asked = [replace(q, prompt=verify(q.prompt)) for q in queries]
-                data[policy] = index(folder / f"{policy}.jsonl", asked)
+            commit, pairs, data = archive(RESULTS / stage / str(seed), "test", seed)
+            commits.setdefault(stage, set()).add(commit)
+            _, merged = runs.setdefault(seed, (pairs, {}))
+            assert not merged.keys() & data.keys()
+            merged.update(data)
     assert all(len(c) == 1 for c in commits.values()), "one commit per stage"
     return runs
+
+
+def training():
+    """Rebuild each fit's requests and compare them with its log; return the largest loss check."""
+    worst, fits = 0.0, 0
+    for key, run in json.loads((RESULTS / "adapters.json").read_text()).items():
+        folder = RESULTS / "training" / key
+        summary = json.loads((folder / "summary.json").read_text())
+        assert (summary["adapter"], summary["updates"]) == (run, 125)
+        arm, seed = key[:-2], int(key[-2:])
+        fits += 1
+        if arm == "clean":
+            continue
+        cfg = source_recipe(arm, seed) if arm == "select" else recipe(arm, seed)
+        assert all(summary["config"][k] == v for k, v in cfg.items())
+        rows = (source_requests if arm == "select" else requests)(cfg)
+        logs = [json.loads(line) for line in (folder / "steps.jsonl").open()]
+        for name, get in (
+            ("ids", lambda r: r.scene.id),
+            ("targets", lambda r: r.target),
+            ("tasks", lambda r: r.task),
+            ("templates", lambda r: r.template),
+        ):
+            assert [x for log in logs for x in log[name]] == [get(r) for r in rows], (key, name)
+        if cfg["objective"] == "sft":
+            worst = max(worst, *summary["loss_differences"].values())
+    assert worst < 1e-4
+    return fits, worst
+
+
+def development():
+    """The rule's score: mean joint success on Swap and four development wordings, seed 41."""
+    print("\n## Development (seed 41, 360 images)\n")
+    print("| Panel | Arm | Plain | True caption | New wordings |\n|---|---|---:|---:|---:|")
+    names = ("swap", "dev0", "dev1", "dev2", "dev3")
+    for number in (1, 2):
+        _, _, data = archive(RESULTS / "dev" / str(number), "dev", 41)
+        for policy, rows in data.items():
+            right = {k: r["prediction"] == r["target"] for k, r in rows.items()}
+            scenes = sorted({s for s, _ in right})
+            new = mean(
+                right[s, f"{n}_image"] and right[s, f"{n}_text"] for s in scenes for n in names
+            )
+            plain, true = (mean(right[s, c] for s in scenes) for c in ("normal", "aligned"))
+            print(
+                f"| {number} | `{policy}` | {100 * plain:.1f} | {100 * true:.1f} | {100 * new:.1f} |"
+            )
 
 
 def vector(rows, pairs, key):
@@ -120,6 +177,9 @@ def main():
         for r in rows.values()
     )
     print(f"# Milestone 15 test tables\n\n{replies:,} replies, {bad} unparsed.")
+    fits, worst = training()
+    print(f"{fits} training logs match their rebuilt requests; largest loss check {worst:.1e}.")
+    print("\n## Test (720 images)\n")
     print("Accuracy in percent: mean over seeds, then seeds 41, 42, 43.\n")
     table(runs, COLUMNS)
     print("\nEach held-out request on its own.\n")
@@ -138,6 +198,7 @@ def main():
                 f"| {POLICIES[left]} − {POLICIES[right]} | {COLUMNS[key]} | {100 * d:+.1f} "
                 f"| [{100 * lo:+.1f}, {100 * hi:+.1f}] | {by} |"
             )
+    development()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "seed": 317,
+    "max_new_tokens": 8,
+    "rank": 8,
+    "alpha": 16,
+    "train_seed": 43,
+    "max_grad_norm": 1.0,
+    "batch_size": 16,
+    "steps": 125,
+    "lr": 5e-05,
+    "checkpoints": [
+      125
+    ],
+    "method": "select",
+    "objective": "sft",
+    "mixture": "hard",
+    "smoke": false,
+    "assignment_seed": 503,
+    "per_direction_template": 2,
+    "commit": "5f90682666fb31fadc2e4238ad5da548264b638e"
+  },
+  "adapter": "source-select43-5f906826-1797835940874241253",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "trainable_params": 1843200,
+  "updates": 125,
+  "training_s": 222.31554251699708,
+  "peak_allocated_gib": 30.347017765045166,
+  "loss_differences": {
+    "('image', -1, 0)": 0.0,
+    "('image', -1, 1)": 0.0,
+    "('image', 1, 1)": 0.0,
+    "('text', 0, 1)": 0.0,
+    "('text', 1, 1)": 1.1827796697616577e-07,
+    "('text', 2, 1)": 0.0,
+    "('image', 0, 1)": 0.0,
+    "('image', -1, 2)": 1.1641532182693481e-10,
+    "('image', 2, 1)": 0.0,
+    "('text', 2, 2)": 3.91155481338501e-08,
+    "('image', 1, 2)": 3.725290298461914e-09,
+    "('image', 2, 2)": 2.9802322387695312e-08,
+    "('text', 0, 2)": 3.725290298461914e-09,
+    "('image', 0, 2)": 3.91155481338501e-08,
+    "('text', 1, 2)": 0.0
+  },
+  "host": "slurm",
+  "job": "27441181",
+  "array_task": null
+}

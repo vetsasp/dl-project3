@@ -1,6 +1,10 @@
 # Milestone 15 test tables
 
-172,800 replies, 0 unparsed.
+207,360 replies, 0 unparsed.
+18 training logs match their rebuilt requests; largest loss check 1.1e-06.
+
+## Test (720 images)
+
 Accuracy in percent: mean over seeds, then seeds 41, 42, 43.
 
 | Policy | Plain | Aligned | Original joint | Swap joint | Fresh joint | Held-out |
@@ -9,7 +13,7 @@ Accuracy in percent: mean over seeds, then seeds 41, 42, 43.
 | Clean + verify | 89.9 (88.3, 91.8, 89.4) | 87.6 (91.2, 81.0, 90.7) | 64.3 (66.0, 60.4, 66.4) | 16.9 (19.3, 13.3, 18.2) | 21.0 (24.0, 16.9, 22.1) | 19.0 (21.7, 15.1, 20.1) |
 | Select | 89.7 (90.0, 88.6, 90.4) | 86.3 (87.1, 86.8, 85.1) | 79.0 (73.8, 78.1, 85.1) | 13.7 (10.6, 14.7, 15.7) | 18.8 (15.4, 24.6, 16.5) | 16.2 (13.0, 19.7, 16.1) |
 | Select-12 | 89.7 (90.7, 88.5, 90.0) | 87.3 (87.2, 87.9, 86.8) | 83.9 (81.2, 82.2, 88.2) | 21.8 (19.0, 23.2, 23.1) | 24.5 (24.4, 28.2, 21.0) | 23.1 (21.7, 25.7, 22.0) |
-| Select, 3x | pending | pending | pending | pending | pending | pending |
+| Select, 3x | 89.5 (89.4, 88.9, 90.1) | 87.3 (84.7, 94.3, 82.9) | 91.5 (92.6, 88.3, 93.6) | 39.4 (44.0, 38.3, 35.7) | 64.6 (70.8, 68.8, 54.3) | 52.0 (57.4, 53.5, 45.0) |
 | Select-12, 3x | 89.3 (88.5, 89.2, 90.3) | 85.2 (84.6, 92.6, 78.3) | 91.0 (91.2, 89.0, 92.8) | 51.0 (51.9, 47.6, 53.5) | 78.5 (79.3, 74.2, 82.1) | 64.8 (65.6, 60.9, 67.8) |
 
 Each held-out request on its own.
@@ -20,7 +24,7 @@ Each held-out request on its own.
 | Clean + verify | 74.8 (79.4, 69.3, 75.6) | 37.9 (36.9, 37.1, 39.6) | 71.9 (75.1, 67.1, 73.5) | 44.6 (45.8, 42.5, 45.6) |
 | Select | 84.6 (86.5, 82.4, 85.0) | 27.8 (23.3, 30.0, 30.1) | 92.5 (93.5, 90.4, 93.5) | 24.8 (20.8, 31.5, 21.9) |
 | Select-12 | 79.7 (82.6, 78.8, 77.8) | 41.1 (35.7, 42.8, 44.7) | 91.3 (92.6, 89.0, 92.2) | 31.6 (30.3, 36.7, 27.8) |
-| Select, 3x | pending | pending | pending | pending |
+| Select, 3x | 72.8 (74.3, 65.8, 78.3) | 66.0 (69.6, 71.8, 56.7) | 89.4 (90.4, 86.0, 91.8) | 74.4 (80.0, 82.1, 61.1) |
 | Select-12, 3x | 55.2 (54.6, 53.1, 58.1) | 95.8 (97.4, 94.6, 95.4) | 82.4 (80.8, 79.0, 87.4) | 95.9 (98.5, 94.9, 94.4) |
 
 Paired differences in points. Intervals resample edit pairs within transitions
@@ -36,3 +40,23 @@ after averaging seeds, as in milestone 11. Only the first row had a decision rul
 | Select-12, 3x − Select | Fresh joint | +59.7 | [+56.2, +63.1] | 41: +63.9, 42: +49.6, 43: +65.6 |
 | Select-12, 3x − Select-12 | Held-out | +41.6 | [+38.6, +44.6] | 41: +43.9, 42: +35.2, 43: +45.8 |
 | Select-12, 3x − Select-12 | Fresh joint | +54.0 | [+50.7, +57.3] | 41: +54.9, 42: +46.0, 43: +61.1 |
+| Select, 3x − Select | Held-out | +35.7 | [+33.3, +38.2] | 41: +44.4, 42: +33.9, 43: +28.9 |
+| Select, 3x − Select | Fresh joint | +45.8 | [+42.9, +48.6] | 41: +55.4, 42: +44.2, 43: +37.8 |
+| Select-12, 3x − Select, 3x | Held-out | +12.8 | [+10.1, +15.5] | 41: +8.2, 42: +7.4, 43: +22.8 |
+| Select-12, 3x − Select, 3x | Fresh joint | +13.9 | [+11.4, +16.4] | 41: +8.5, 42: +5.4, 43: +27.8 |
+
+## Development (seed 41, 360 images)
+
+| Panel | Arm | Plain | True caption | New wordings |
+|---|---|---:|---:|---:|
+| 1 | `clean` | 92.8 | 100.0 | 3.9 |
+| 1 | `verify` | 88.6 | 91.7 | 13.5 |
+| 1 | `select` | 91.1 | 89.2 | 15.8 |
+| 1 | `select_verify` | 87.5 | 71.7 | 10.7 |
+| 1 | `select12` | 92.2 | 89.7 | 20.8 |
+| 1 | `select48` | 91.9 | 88.6 | 16.9 |
+| 1 | `gselect48` | 86.9 | 88.1 | 6.7 |
+| 2 | `select` | 91.1 | 89.2 | 15.8 |
+| 2 | `select12` | 92.2 | 89.7 | 20.8 |
+| 2 | `select48x3` | 90.3 | 83.9 | 33.9 |
+| 2 | `select12x3` | 90.6 | 84.4 | 34.6 |
