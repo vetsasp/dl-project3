@@ -65,7 +65,10 @@ bootstrap methods, and the images and plotted coordinates in the four PDF figure
 On Fresh the separate request accuracies pool to 2,494/4,320 (57.7%) for Clean and
 2,517/4,320 (58.3%) for Verify. These are not joint success rates.
 
-**Seven-page PDF SHA-256** (pdfTeX 1.40.29): `5a53e406c3ff5f7a3c7cd0d55a276ddc430e3bf0133be4720e7b4756e66e91f0`
+**Seven-page PDF SHA-256** (pdfTeX 1.40.29):
+
+- At `milestone-15`: `5a53e406c3ff5f7a3c7cd0d55a276ddc430e3bf0133be4720e7b4756e66e91f0`
+- After the conclusion and acknowledgment edits: `043722f631e95638d39046081eaa4a2e95ca51b2250104144f9517a04a5bd9f1`
 
 ## GPU reproduction
 

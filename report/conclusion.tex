@@ -8,12 +8,12 @@ More read-back practice also meant fewer requests to count under conflict. We ca
 We studied one backbone and a few prompts. A connected-component counter solves our separated shapes perfectly. CountBenchQA often requires object recognition, and pretraining exposure to its images is unknown.
 
 \subsection{Reproducibility}
-The original studies used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 with one GPU per job (L4 pilot, H200 original test and caption sweep, H100 training and confirmation). \href{\repo/blob/main/results/README.md}{Metered compute} totaled \$17.62 before credits, excluding the A100 practice study on NYU's cluster.
+The original studies used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 with one GPU per job (L4 pilot, H200 original test and caption sweep, H100 training and confirmation).
 
-In a full clone with tags, run \texttt{make~setup} followed by \texttt{make~verify} to check labels, training logs and raw predictions on CPU. \texttt{make~report} regenerates the plots and tables from those predictions and rebuilds this PDF.
+In a full clone with tags, run \texttt{make~setup} followed by \texttt{make~verify} to check labels, training logs and raw predictions on CPU.
 
 \clearpage
 \section*{Contributions and Acknowledgments}
 \textbf{Philip Vetsas} led implementation, experiments, verification and report preparation. \textbf{Rahim Askarov} developed the proposal, training-versus-tiling comparison and ablation plan, and led the practice study: design, cluster port, training and evaluation. \textbf{Surajit Maji} proposed the caption conflict test and record-keeping rules.
 
-Our Project 2 code informed the compute setup. We adapted the noise schedule and decoding rule from Leng et al.~\cite{vcd}. OpenAI coding assistance supported implementation, experiments, analysis, figures, checks and drafting. Anthropic's Claude supported the design, code, analysis and drafting of the practice study.
+We adapted the noise schedule and decoding rule from Leng et al.~\cite{vcd}. OpenAI coding assistance supported implementation, experiments, analysis, figures, checks and drafting. Anthropic's Claude supported the design, code, analysis and drafting of the practice study.
