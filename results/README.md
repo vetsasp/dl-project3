@@ -20,6 +20,7 @@ report filtered to `dl-project3` and the relevant dates. Billing can lag.
 | [13 — Two-column report and layout checks](milestone-13/README.md) | Dec 21 | Dec 21 | $0.0000 |
 | [14 — Report fact-check and benchmark image review](milestone-14/README.md) | Dec 21 | Dec 21 | $0.0000 |
 | [15 — Practice versus wording (NYU cluster)](milestone-15/README.md) | Dec 21–22 | Dec 20–21 | $0.0000 |
+| [16 — Failures by object count (post hoc, saved replies)](milestone-16/README.md) | Dec 22 | Dec 22 | $0.0000 |
 
 Project total through frozen confirmation: **$17.6172** of the $20 target ($25 ceiling).
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
