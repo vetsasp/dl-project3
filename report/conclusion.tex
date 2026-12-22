@@ -1,14 +1,14 @@
 \section{Discussion and Limitations}
-Where we put the read-back questions mattered. Counting alone could solve every Agree example. Select's gain held across seeds, shrank under rewording and reversed on larger counts. More read-back practice recovered most of the loss under rewording. We did not test it on larger counts or CountBenchQA. For the original questions on 1--10 familiar shapes, removing irrelevant text beat both training and verification.
+Where we put the read-back questions mattered. Counting alone could solve every Agree example. Select's gain held across seeds, shrank under rewording and reversed on larger counts. Route led on the original questions in Table~\ref{tab:confirmed}. In the follow-up, both $3\times$ variants scored higher on those questions (91.5\% and 91.0\%) than Route reconstructed post hoc from the A100 Clean replies (86.9\%). We did not test these variants on larger counts or CountBenchQA.
 
 The word ``caption'' distinguishes the original questions, as in training. Both Swap questions contain it and neither Fresh question does. Detecting a keyword would not suffice across wordings.
 
-We moved 108 image requests from conflicts to agreements while moving read-back requests the other way. A follow-up could vary these exposures separately.
+More read-back practice also meant fewer requests to count under conflict. We cannot separate those effects. Only one of the original three wording pairs appears in the set of twelve, so the wording comparison changes both the number of frames and their phrasing.
 
 We studied one backbone and a few prompts. A connected-component counter solves our separated shapes perfectly. CountBenchQA often requires object recognition, and pretraining exposure to its images is unknown.
 
 \subsection{Reproducibility}
-We used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 with one GPU per job (L4 pilot, H200 original test and caption sweep, H100 training and confirmation, A100 practice study). \href{\repo/blob/main/results/README.md}{Metered compute} totaled \$17.62 before credits, excluding the practice study, which ran on NYU's cluster.
+The original studies used PyTorch 2.7.1, Transformers 4.57.3, PEFT 0.17.1 and lmms-eval 0.7.4 with one GPU per job (L4 pilot, H200 original test and caption sweep, H100 training and confirmation). \href{\repo/blob/main/results/README.md}{Metered compute} totaled \$17.62 before credits, excluding the A100 practice study on NYU's cluster.
 
 In a full clone with tags, run \texttt{make~setup} followed by \texttt{make~verify} to check labels, training logs and raw predictions on CPU. \texttt{make~report} regenerates the plots and tables from those predictions and rebuilds this PDF.
 

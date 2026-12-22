@@ -2,7 +2,7 @@
 
 **Can a small vision-language model resist a misleading caption when counting, yet report the caption when asked?** We compare training and inference-time scaffolding for visual counting. NYU Deep Learning, Fall 2026, Project 3.
 
-[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-14/README.md) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
+[**Research report (PDF)**](report/seeing-or-guessing.pdf) · [Evidence by page](results/milestone-15/README.md#evidence-by-page) · [Run ledger](results/README.md) · [Reproduce on CPU](#reproduce-the-analysis-on-cpu)
 
 **On 720 fresh images, moving 108 caption questions onto conflicting examples
 raised joint accuracy from 5.1% to 77.8%.** We asked for the image count and
@@ -13,9 +13,10 @@ positive for all three training seeds. A verification prompt reached 64.4%;
 stripping the caption for known image questions reached 87.1%.
 
 **The improvement depended on how we asked.** With questions reserved for
-testing, joint accuracy fell to 18.1%. [Tripling the caption-reading examples
-and varying their wording](results/milestone-15/README.md) raised success on
-new wordings from 16.2% to 64.8%. The original Select model scored 74.6% on new shapes and colors,
+testing, joint accuracy fell to 18.1%. In an [exploratory follow-up](results/milestone-15/README.md)
+on the same images, retrained Select averaged 16.2% across two rephrasings.
+Reassigning more conflicts to caption reading yielded 52.0% with the original training
+wordings and 64.8% with twelve frames. The original Select model scored 74.6% on new shapes and colors,
 9.4% on larger counts and 19.2% on CountBenchQA.
 
 [Matched training and transfer](results/milestone-11/README.md) ·
@@ -77,7 +78,9 @@ without model weights, cloud credentials or GPU charges. `make verify` compares 
 original experiment files and manifest to `milestone-4-freeze`, checks 87,760
 original records (64,400 held-out), 21,168 caption study records, 24,192
 training-intervention decisions, 27,540 inference-time replies and 123,660
-source-selection replies (112,200 under `milestone-11-freeze`).
+source-selection replies (112,200 under `milestone-11-freeze`). The
+[wording study](results/milestone-15/README.md) adds 55,440 development replies
+and 207,360 test and control replies (`make verify-wordings`).
 `make verify-sources` isolates the matched training and confirmation study.
 The tables are regenerated under `runs/`. Each record is a decision:
 methods, conditions and seeds reuse scenes.
@@ -229,7 +232,7 @@ the repo root with uv, Make and a TeX Live installation containing
 [AAAI 2026 template](report/aaai2026.sty) is included. The script declares its
 Pillow and Matplotlib versions inline. `make -s review` regenerates the
 [exploratory tables](results/milestone-7/tables.md). The
-[report notes](results/milestone-14/README.md) link each page to its evidence.
+[report notes](results/milestone-15/README.md#evidence-by-page) link each page to its evidence.
 
 ## Original December 2026 schedule
 

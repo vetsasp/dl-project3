@@ -1,8 +1,8 @@
 \section{Practice Versus Wording}
-Select learned its three training wordings, then mostly returned the image count when we reworded the request. Had it seen too few \emph{wordings}, or too few \emph{examples} of reading a false caption? We tested both on A100 GPUs, retraining Clean and Select there for a fair comparison. All arms keep Select's images, captions and optimizer settings.
+Select often gave the image count when Fresh asked for the caption. Had it seen too few \emph{wordings}, or too few \emph{examples} of reading a false caption? This exploratory follow-up reused the 720 test images that motivated it. We retrained Clean and Select on A100 GPUs alongside the new variants.
 
 \paragraph{Arms.}
-Select-12 spreads the same 108 read-back requests over 12 sentence frames in which only ``picture'' or ``caption'' changes. The $3\times$ arms exchange 324 pairs, so 16.2\% of targets contradict the image. No arm trained on a Swap or Fresh question.
+Select-12 spreads the same 108 read-back requests over 12 frames, each differing only in ``picture'' versus ``caption'' between sources. The $3\times$ arms keep the same 2,000 images and captions but exchange 324 pairs. Of 500 conflicts, 324 now ask for the caption and 176 for the image, versus 108 and 392. No arm trained on Swap or Fresh.
 
 \paragraph{Decision rule.}
 On development data (seed 41) we took the arm with the best joint success on Swap and four other new wordings, given at least 88\% plain and 85\% true-caption accuracy. Select-12 won. Its $3\times$ version scored higher but reached 84.4\% with true captions, so it was secondary in the \href{\repo/tree/milestone-13-freeze}{frozen test}. Select-12 had to beat Select in every seed on the mean of Swap and Fresh, with a 95\% interval above zero.
@@ -13,31 +13,31 @@ On development data (seed 41) we took the arm with the best joint success on Swa
 \toprule
 & \multicolumn{2}{c}{Read-back training} & & & \multicolumn{4}{c}{Joint success}\\
 \cmidrule(lr){2-3}\cmidrule(l){6-9}
-Policy & Examples & Wordings & Plain & True & Original & Swap & Fresh & Mean new\\
+Policy & Examples & Wordings & Plain & True & Original & Swap & Fresh & Mean\\
 \midrule
 \input{build/practice.tex}\\
 \bottomrule
 \end{tabular*}
-\caption{Practice and wording on the 720 images of Table~\ref{tab:confirmed}, averaged over three seeds (\%). Mean new averages Swap and Fresh. Verify and Select are A100 retrainings, so they differ slightly from Table~\ref{tab:confirmed}.}
+\caption{Practice and wording on the 720 images of Table~\ref{tab:confirmed}, averaged over three seeds (\%). The last column averages joint success on Swap and Fresh. Verify uses the retrained Clean model. Swap helped select the training variant; Fresh did not.}
 \label{tab:practice}
 \end{table*}
 
 \begin{figure*}[t!]
 \centering
 \includegraphics[width=.94\textwidth]{practice.pdf}
-\caption{Both requests on the same conflicting images. Small dots are seeds, diamonds means. The two correct answers always differ, so a model that ignores the question cannot pass the dashed line.}
+\caption{Accuracy on each request for the same conflicting images. Dots show individual seeds; diamonds show means. The correct answers differ, so giving the same answer to both requests yields at most 50\% average accuracy (dashed line).}
 \label{fig:practice}
 \end{figure*}
 
-\paragraph{Varied wording helped a little; more practice helped a lot.}
-Select-12 met the rule: $+6.9$ points $[5.6,8.1]$, positive in every seed (Table~\ref{tab:practice}). Tripling its practice raised success on new wordings to \textbf{64.8\%}, 48.5 points above Select $[45.4,51.5]$.
+\paragraph{Practice and wording.}
+Select-12 met the rule: $+6.9$ points, positive in every seed (Table~\ref{tab:practice}). The planned bootstrap over images within seeds gave $[5.7,8.1]$; resampling whole edit pairs as in Section~5 gave $[5.6,8.1]$. We use the latter method below. Select-12 with $3\times$ practice reached \textbf{64.8\%}, 48.5 points above Select $[45.4,51.5]$.
 
-That arm changes both factors, so after seeing the test we added a control: triple practice with Select's original three wordings. It reached 52.0\%. Practice alone therefore gained 35.7 points $[33.3,38.2]$, and varied wording added 12.8 $[10.1,15.5]$ on top. Both gains were positive in every seed, though the second ranged from 7.4 to 22.8 points.
+After seeing the test results, we added a control with the same 324 read-back requests but Select's original three wordings. It reached 52.0\%, gaining 35.7 points $[33.3,38.2]$ over Select. Switching to 12 frames added 12.8 $[10.1,15.5]$. Both gains were positive in every seed, though the second ranged from 7.4 to 22.8 points.
 
 \paragraph{Earlier methods mostly changed the default source.}
-On Fresh, Clean, Verify and Select average 57.8\%, 58.2\% and 58.6\% over the two requests, close to the 50\% limit for ignoring the question (Figure~\ref{fig:practice}). They differ in which source they favor. With $3\times$ practice, Select averages 81.9\% and Select-12 89.2\%.
+On Fresh, Clean, Verify and Select average 57.7\%, 58.3\% and 58.6\% over the two requests (Figure~\ref{fig:practice}). They differ in which source they favor. With $3\times$ practice, Select averages 81.9\% and Select-12 89.2\%.
 
 \paragraph{Costs and limits.}
-With $3\times$ practice, Select-12 errs toward the caption. Told to ``Use the image, not the caption,'' it counted correctly on 55.2\% of conflicts, against 84.6\% for Select. Its true-caption accuracy ranged from 78.3\% to 92.6\% across seeds. In development (one seed), GRPO reached 6.7\% on new wordings versus 16.9\% for SFT on the same rows.
+With $3\times$ practice, Select-12 errs toward the caption. Told to ``Use the image, not the caption,'' it counted correctly on 55.2\% of conflicts, against 84.6\% for Select. Its true-caption accuracy ranged from 78.3\% to 92.6\% across seeds. In development (one seed), training on 48 wordings and 108 read-back examples gave 6.7\% joint success on the five selection wordings for GRPO versus 16.9\% for SFT.
 
-Select's earlier failure on these images motivated the study, so they are new to these arms but not to us. Swap also helped choose the arm. Fresh did not, and there Select-12 gained 5.7 points $[4.4,7.0]$.
+On Fresh alone, which did not guide selection, Select-12 gained 5.7 points $[4.4,7.0]$ over Select.

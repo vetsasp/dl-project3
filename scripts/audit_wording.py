@@ -14,6 +14,7 @@ from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+from adapters import verify as verify_clean
 from audit_interventions import index
 
 from milestone13.panel import families, panel
@@ -93,11 +94,14 @@ def training():
         arm, seed = key[:-2], int(key[-2:])
         fits += 1
         if arm == "clean":
+            method = "sft" if seed == 41 else f"sft{seed}"
+            assert verify_clean(folder) == (method, run)
             continue
         cfg = source_recipe(arm, seed) if arm == "select" else recipe(arm, seed)
         assert all(summary["config"][k] == v for k, v in cfg.items())
         rows = (source_requests if arm == "select" else requests)(cfg)
         logs = [json.loads(line) for line in (folder / "steps.jsonl").open()]
+        assert [log["step"] for log in logs] == list(range(1, cfg["steps"] + 1)), key
         for name, get in (
             ("ids", lambda r: r.scene.id),
             ("targets", lambda r: r.target),

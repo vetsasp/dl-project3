@@ -25,7 +25,7 @@ Project total through frozen confirmation: **$17.6172** of the $20 target ($25 c
 Totals use unrounded per-app costs; they exclude workspace-wide storage and unrelated apps.
 Each snapshot is tagged `milestone-N` in Git.
 
-**[Research report (PDF)](../report/seeing-or-guessing.pdf)** · [Evidence by page](milestone-14/README.md)
+**[Research report (PDF)](../report/seeing-or-guessing.pdf)** · [Evidence by page](milestone-15/README.md#evidence-by-page)
 
 The original counting drafts are preserved at `milestone-5` through `milestone-7`.
 The [counting protocol](milestone-4/protocol.md) and [source-selection protocol](milestone-11/confirmation.md)
